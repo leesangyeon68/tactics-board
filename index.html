@@ -1,0 +1,2618 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070B12" id="themeColor">
+<meta name="description" content="축구·풋살 팀 감독을 위한 범용 전술판 — 팀 커스터마이징, 카톡·밴드 명단 자동 파싱, 쿼터별 로테이션, 이미지·텍스트 공유">
+<title>우리팀 전술판 · Universal Tactics Board</title>
+<style>
+  :root {
+    --bg: #070B12;
+    --panel: #101826;
+    --panel-2: #16212F;
+    --panel-3: #1C2939;
+    --line: rgba(255,255,255,0.08);
+    --line-2: rgba(255,255,255,0.15);
+    --text: #F4F7FB;
+    --muted: #8D9DB2;
+    --dim: #5F6F84;
+    --team: #3B82F6;
+    --team-rgb: 59,130,246;
+    --team-ink: #FFFFFF;
+    --gk: #0EA5E9;
+    --amber: #F59E0B;
+    --green: #22C55E;
+    --red: #EF4444;
+    --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    --cond: "Barlow Condensed", "DIN Condensed", "Arial Narrow", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --radius: 18px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; scrollbar-color: #2C3B4F #0A0F17; }
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2B3A4E; border-radius: 99px; border: 2px solid #0A0F17; }
+  ::-webkit-scrollbar-thumb:hover { background: #3B4D65; }
+  .track-list, .chips, .fmbar, .sheet { scrollbar-width: thin; scrollbar-color: #2C3B4F transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.45;
+    background:
+      radial-gradient(1100px 480px at 50% -160px, rgba(var(--team-rgb), 0.20), transparent 70%),
+      radial-gradient(900px 480px at 105% -40px, rgba(56, 189, 248, 0.07), transparent 70%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  button, input, textarea { font-family: inherit; }
+  button { color: inherit; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid #FDE047; outline-offset: 2px; }
+  ::selection { background: rgba(var(--team-rgb), 0.45); }
+
+  .app-shell {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 14px calc(36px + var(--safe-b));
+  }
+
+  /* ── Header ─────────────────────────────── */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 0 8px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .crest {
+    flex-shrink: 0; width: 44px; height: 48px;
+    border-radius: 11px 11px 15px 15px;
+    display: grid; place-items: center;
+    font-weight: 900; font-size: 15px; letter-spacing: -0.03em;
+    color: var(--team-ink);
+    background:
+      linear-gradient(150deg, rgba(255,255,255,0.32), rgba(255,255,255,0) 46%),
+      linear-gradient(150deg, rgb(var(--team-rgb)), rgba(var(--team-rgb), 0.72));
+    border: 1px solid rgba(255,255,255,0.34);
+    box-shadow: 0 6px 18px rgba(var(--team-rgb), 0.34), inset 0 1px 0 rgba(255,255,255,0.38);
+  }
+  .brand-info { min-width: 0; }
+  #teamTitle {
+    margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -0.02em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw;
+  }
+  .match-line {
+    margin: 3px 0 0; font-size: 12.5px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 56vw;
+  }
+  .top-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* ── Buttons ────────────────────────────── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 0 14px; border-radius: 12px;
+    border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text);
+    font-size: 13.5px; font-weight: 700; line-height: 1; letter-spacing: -0.01em;
+    cursor: pointer; white-space: nowrap;
+    transition: transform 0.06s ease, background 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
+  }
+  .btn:hover { border-color: rgba(255,255,255,0.28); }
+  .btn:active { transform: scale(0.97); }
+  .btn-team {
+    color: var(--team-ink); border-color: rgba(255,255,255,0.28);
+    background: linear-gradient(135deg, rgb(var(--team-rgb)), rgba(var(--team-rgb), 0.76));
+    box-shadow: 0 6px 18px rgba(var(--team-rgb), 0.28), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .btn-team:hover { filter: brightness(1.06); border-color: rgba(255,255,255,0.4); }
+  .btn-ghost { background: transparent; }
+  .btn-ghost-danger { background: transparent; color: #FDA4AF; border-color: rgba(244,63,94,0.38); }
+  .btn-danger { background: #BE123C; border-color: #FB7185; color: #fff; }
+  .btn-sm { min-height: 44px; padding: 0 12px; font-size: 13px; border-radius: 11px; }
+  .btn-dash { border-style: dashed; background: rgba(255,255,255,0.02); flex: 1; min-width: 104px; }
+  .btn-dash.amber { border-color: rgba(245,158,11,0.5); color: #FCD34D; background: rgba(245,158,11,0.07); }
+
+  /* ── View tabs ──────────────────────────── */
+  .viewtabs {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; gap: 4px; padding: 5px; margin: 0 0 10px;
+    background: rgba(9,14,22,0.88);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border: 1px solid var(--line); border-radius: 15px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.25);
+  }
+  .viewtab {
+    flex: 1; min-height: 44px; border: none; border-radius: 11px;
+    background: transparent; color: var(--muted);
+    font-size: 14px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .viewtab.active { background: var(--panel-3); color: #fff; box-shadow: inset 0 0 0 1px var(--line-2), 0 4px 12px rgba(0,0,0,0.25); }
+  .viewtab-n {
+    font-family: var(--cond); font-size: 12px; font-weight: 800; letter-spacing: 0.03em;
+    padding: 1px 6px; border-radius: 99px; background: rgba(var(--team-rgb), 0.22); color: #fff;
+  }
+  .viewtab-n:empty { display: none; }
+
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @keyframes sheetUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+  /* ── Cards ──────────────────────────────── */
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.038), rgba(255,255,255,0.012)), var(--panel);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.24);
+  }
+  .sec-title { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -0.02em; }
+  .sec-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+  .hint { margin: 8px 0 0; font-size: 12px; line-height: 1.55; color: var(--muted); }
+
+  /* ── Board layout ───────────────────────── */
+  .board-grid { display: grid; gap: 12px; }
+  .board-grid > * { min-width: 0; }
+  @media (min-width: 940px) {
+    .board-grid { grid-template-columns: minmax(0, 500px) minmax(0, 560px); align-items: start; justify-content: center; }
+    .pitch-panel { position: sticky; top: 62px; }
+  }
+  .board-top-row { display: flex; flex-direction: column; gap: 8px; }
+  @media (min-width: 600px) {
+    .board-top-row { flex-direction: row; align-items: center; justify-content: space-between; }
+    .qbar { flex: 1; max-width: 420px; }
+  }
+  .qbar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+  .qtab {
+    min-height: 46px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--muted); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    padding: 2px 4px;
+    transition: transform 0.06s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .qtab:active { transform: scale(0.97); }
+  .qtab-q { font-family: var(--cond); font-size: 16px; font-weight: 800; letter-spacing: 0.05em; line-height: 1.1; }
+  .qtab-n { font-family: var(--cond); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; opacity: 0.8; line-height: 1.1; }
+  .qtab.active {
+    color: var(--team-ink); border-color: rgba(255,255,255,0.35);
+    background: linear-gradient(135deg, rgb(var(--team-rgb)), rgba(var(--team-rgb), 0.74));
+    box-shadow: 0 6px 16px rgba(var(--team-rgb), 0.30), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .board-tools { display: flex; gap: 6px; }
+  .board-tools .btn { flex: 1; }
+  @media (min-width: 600px) { .board-tools .btn { flex: 0 0 auto; } }
+
+  .fmbar { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+  .fmbar::-webkit-scrollbar { display: none; }
+  .fmchip {
+    flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 11px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--muted);
+    font-family: var(--cond); font-size: 16px; font-weight: 800; letter-spacing: 0.07em;
+    cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .fmchip.active {
+    color: #fff; border-color: rgba(var(--team-rgb), 0.85);
+    background: rgba(var(--team-rgb), 0.18);
+    box-shadow: inset 0 0 0 1px rgba(var(--team-rgb), 0.32);
+  }
+
+  .pitch-wrap { margin-top: 8px; }
+  .pitch {
+    position: relative; width: 100%; aspect-ratio: 3 / 4;
+    border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.2);
+    background:
+      radial-gradient(120% 72% at 50% 0%, rgba(255,255,255,0.14), transparent 62%),
+      repeating-linear-gradient(180deg, #134A2D 0 10%, #0F3F26 10% 20%);
+    box-shadow: inset 0 0 70px rgba(0,0,0,0.5), 0 16px 34px rgba(0,0,0,0.32);
+    user-select: none; -webkit-user-select: none;
+  }
+  .pitch[data-mode="5"], .pitch[data-mode="6"] { aspect-ratio: 4 / 5; }
+  .pitch-lines { position: absolute; inset: 0; pointer-events: none; }
+  .pitch-lines svg { display: block; width: 100%; height: 100%; }
+  .slots { position: absolute; inset: 0; }
+
+  .slot {
+    position: absolute; transform: translate(-50%, -50%); z-index: 2;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    margin: 0; padding: 4px; border: none; background: transparent; color: inherit;
+    cursor: pointer; touch-action: none;
+  }
+  .token {
+    position: relative; width: clamp(40px, 11vw, 48px); aspect-ratio: 1; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--cond); font-size: clamp(12px, 3.2vw, 14px); font-weight: 800; letter-spacing: 0.05em;
+    color: var(--team-ink);
+    background:
+      linear-gradient(150deg, rgba(255,255,255,0.30), rgba(255,255,255,0) 46%),
+      linear-gradient(150deg, rgb(var(--team-rgb)), rgba(var(--team-rgb), 0.68));
+    border: 2px solid rgba(255,255,255,0.94);
+    box-shadow: 0 5px 12px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.28);
+    transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+  }
+  .slot.gk .token {
+    color: #fff;
+    background: linear-gradient(150deg, #38BDF8, #0369A1);
+  }
+  .slot.guest .token {
+    color: #201400;
+    background: linear-gradient(150deg, #FCD34D, #D97706);
+  }
+  .slot.empty .token {
+    color: rgba(255,255,255,0.82); font-weight: 700;
+    background: rgba(5,12,9,0.5);
+    border: 2px dashed rgba(255,255,255,0.55);
+    box-shadow: none;
+  }
+  .slot.selected .token { transform: scale(1.12); box-shadow: 0 0 0 3px #FDE047, 0 8px 18px rgba(0,0,0,0.5); }
+  .slot.drop .token { transform: scale(1.12); box-shadow: 0 0 0 3px #FDE047, 0 0 0 8px rgba(253,224,71,0.25); }
+  .slot.dragging { opacity: 0.32; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px; max-width: 88px;
+    background: rgba(4,9,8,0.88); border: 1px solid rgba(255,255,255,0.2);
+    padding: 2px 7px 3px; border-radius: 7px;
+    font-size: 12px; font-weight: 800; line-height: 1.15; white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.38);
+  }
+  .slot.guest .tag { border-color: rgba(251,191,36,0.55); }
+  .slot.empty .tag { display: none; }
+  .tag-name { overflow: hidden; text-overflow: ellipsis; max-width: 58px; }
+  .tag-q { font-family: var(--cond); font-size: 11px; font-weight: 700; letter-spacing: 0.03em; color: #CBD5E1; }
+  @media (max-width: 420px) {
+    .tag { max-width: 80px; font-size: 11px; padding: 2px 6px; }
+    .tag-name { max-width: 50px; }
+  }
+
+  .empty-hero {
+    position: absolute; inset: 0; z-index: 10;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    padding: 20px; text-align: center;
+    background: rgba(4,9,7,0.74);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  }
+  .empty-hero[hidden] { display: none; }
+  .empty-hero h3 { margin: 0; font-size: 19px; font-weight: 900; letter-spacing: -0.02em; }
+  .empty-hero p { margin: 0; font-size: 13px; line-height: 1.55; color: #CBD5E1; max-width: 280px; }
+  .empty-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 250px; margin-top: 6px; }
+  .pitch-hint { margin: 10px 2px 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+  /* ── Side column ────────────────────────── */
+  .side-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-head h2 { margin: 0; font-size: 15.5px; font-weight: 900; letter-spacing: -0.01em; }
+  .card-sub { margin: 6px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+  .pill {
+    font-family: var(--cond); font-size: 12px; font-weight: 800; letter-spacing: 0.05em;
+    padding: 3px 9px; border-radius: 99px; white-space: nowrap;
+    color: #fff; background: rgba(var(--team-rgb), 0.2); border: 1px solid rgba(var(--team-rgb), 0.42);
+  }
+  .pill-ghost { background: rgba(255,255,255,0.05); border-color: var(--line); color: var(--muted); }
+  .legend-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 3px 0 6px; vertical-align: 1px; }
+  .legend-dot.in { background: var(--green); }
+  .legend-dot.maybe { background: var(--amber); }
+  .legend-dot.guest { background: #FBBF24; }
+
+  .track-list { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; max-height: 420px; overflow-y: auto; padding-right: 2px; }
+  .track-row {
+    display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px;
+    padding: 6px 10px; border-radius: 11px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--text); cursor: pointer; text-align: left;
+    touch-action: pan-y; transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .track-row.on { background: rgba(var(--team-rgb), 0.14); border-color: rgba(var(--team-rgb), 0.55); }
+  .tr-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-tag {
+    flex-shrink: 0; font-size: 10px; font-weight: 800; color: #FCD34D;
+    background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.36);
+    border-radius: 99px; padding: 1px 5px;
+  }
+  .pips { display: inline-flex; gap: 3px; flex-shrink: 0; }
+  .pip { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+  .pip.on { background: rgb(var(--team-rgb)); box-shadow: 0 0 6px rgba(var(--team-rgb), 0.55); }
+  .count-badge {
+    flex-shrink: 0; min-width: 36px; text-align: center;
+    font-family: var(--cond); font-size: 13.5px; font-weight: 800; letter-spacing: 0.04em;
+    padding: 3px 7px; border-radius: 8px;
+    background: rgba(255,255,255,0.06); color: var(--dim); border: 1px solid var(--line);
+  }
+  .count-badge.has { color: var(--team-ink); background: rgb(var(--team-rgb)); border-color: transparent; }
+  .empty-line { margin: 4px 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+  .dot.in { background: var(--green); }
+  .dot.maybe { background: var(--amber); }
+  .dot.out { background: var(--red); }
+  .dot.none { background: #64748B; }
+  .dot.guest { background: #FBBF24; box-shadow: 0 0 0 2px rgba(251,191,36,0.25); }
+
+  .memo {
+    display: block; width: 100%; min-height: 86px; margin-top: 8px; padding: 10px 12px;
+    resize: vertical; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--text);
+    font-size: 13.5px; font-weight: 500; line-height: 1.55; outline: none;
+  }
+  .memo:focus { border-color: rgba(var(--team-rgb), 0.7); box-shadow: 0 0 0 3px rgba(var(--team-rgb), 0.12); }
+
+  /* ── Roster view ────────────────────────── */
+  .roster-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .roster-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .add-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .chips { display: flex; gap: 5px; overflow-x: auto; flex: 1; min-width: 0; padding-bottom: 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0; min-height: 44px; padding: 0 12px; border-radius: 99px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--muted);
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .chip.active { color: #fff; border-color: rgba(var(--team-rgb), 0.75); background: rgba(var(--team-rgb), 0.18); }
+  .chip-n { font-family: var(--cond); font-weight: 800; opacity: 0.85; }
+  .search {
+    width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+    font-size: 14px; font-weight: 500; outline: none;
+  }
+  .search::placeholder { color: var(--dim); }
+  .search:focus { border-color: rgba(var(--team-rgb), 0.7); }
+  .filter-row .search { max-width: 176px; }
+  .roster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  @media (min-width: 640px) { .roster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1020px) { .roster-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .pcard {
+    display: flex; flex-direction: column; gap: 5px; min-height: 86px; padding: 10px 11px;
+    text-align: left; border-radius: 13px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--text); cursor: pointer;
+    transition: transform 0.06s ease, border-color 0.15s ease;
+  }
+  .pcard:hover { border-color: var(--line-2); }
+  .pcard:active { transform: scale(0.985); }
+  .pcard-top { display: flex; align-items: center; gap: 6px; }
+  .pcard-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pcard-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pcard-pips { display: flex; gap: 3px; margin-top: auto; }
+  .pcard .count-badge { min-width: 32px; padding: 2px 5px; font-size: 12px; }
+
+  /* ── Settings view ──────────────────────── */
+  .settings-grid { display: grid; gap: 12px; }
+  @media (min-width: 900px) {
+    .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .settings-grid .card:last-child { grid-column: 1 / -1; }
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .field > span { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .field input[type="text"], .form-field input[type="text"] {
+    width: 100%; min-height: 46px; padding: 0 12px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+    font-size: 14px; font-weight: 600; outline: none;
+  }
+  .field input[type="text"]:focus, .form-field input[type="text"]:focus { border-color: rgba(var(--team-rgb), 0.7); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatch {
+    width: 44px; height: 44px; border-radius: 50%; padding: 0; cursor: pointer;
+    border: 2px solid transparent;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,0.22), 0 3px 8px rgba(0,0,0,0.3);
+  }
+  .swatch.active { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.16); }
+  .color-row { display: flex; align-items: center; gap: 10px; }
+  .color-row input[type="color"] {
+    width: 54px; height: 44px; padding: 3px; border-radius: 11px;
+    border: 1px solid var(--line); background: var(--panel-2); cursor: pointer;
+  }
+  #colorHex { font-family: var(--cond); font-size: 15px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); }
+  .seg { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+  .seg-btn {
+    flex: 1; min-width: 86px; min-height: 46px; padding: 0 10px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--muted);
+    font-size: 13.5px; font-weight: 800; cursor: pointer;
+  }
+  .seg-btn.active { color: #fff; border-color: rgba(var(--team-rgb), 0.8); background: rgba(var(--team-rgb), 0.17); }
+  .seg-sm .seg-btn { min-width: 64px; min-height: 44px; font-size: 13px; }
+  .data-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .data-actions .btn { flex: 1; min-width: 120px; }
+
+  /* ── Sheet / modal ──────────────────────── */
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 80; display: none;
+    align-items: flex-end; justify-content: center;
+    background: rgba(2,5,9,0.72);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+    background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0)) , #111A28;
+    border: 1px solid var(--line-2); border-radius: 22px 22px 0 0;
+    padding: 16px 16px calc(18px + var(--safe-b));
+    box-shadow: 0 -22px 60px rgba(0,0,0,0.55);
+    animation: sheetUp 0.2s ease;
+  }
+  @media (min-width: 720px) {
+    .sheet-backdrop { align-items: center; padding: 24px; }
+    .sheet { border-radius: 20px; padding-bottom: 18px; }
+  }
+  .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .sheet-kicker { display: block; font-family: var(--cond); font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; color: rgb(var(--team-rgb)); text-transform: uppercase; margin-bottom: 2px; }
+  .sheet-title { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -0.02em; }
+  .sheet-desc { margin: 10px 0 4px; font-size: 13.5px; line-height: 1.6; color: #C6D2E0; }
+  .icon-btn {
+    flex-shrink: 0; min-height: 44px; padding: 0 12px; border-radius: 11px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--muted);
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .sheet-foot { display: flex; gap: 8px; margin-top: 14px; }
+  .sheet-foot .btn { flex: 1; }
+  .sheet .search { margin-top: 12px; }
+  .form-field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .form-field > span { font-size: 12px; font-weight: 700; color: var(--muted); }
+
+  .picker-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .pick-row {
+    display: flex; align-items: center; gap: 8px; width: 100%; min-height: 50px;
+    padding: 6px 10px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--text); cursor: pointer; text-align: left;
+  }
+  .pick-row.dim { opacity: 0.55; }
+  .pick-row.cur { border-color: rgba(var(--team-rgb), 0.65); background: rgba(var(--team-rgb), 0.12); }
+  .pick-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .pick-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pick-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pick-flag { flex-shrink: 0; font-size: 10.5px; font-weight: 800; color: #FDE68A; background: rgba(253,224,71,0.12); border: 1px solid rgba(253,224,71,0.35); padding: 2px 6px; border-radius: 99px; }
+  .pick-flag.cur { color: #A7F3D0; background: rgba(34,197,94,0.12); border-color: rgba(34,197,94,0.4); }
+
+  .parser-area {
+    width: 100%; min-height: 150px; margin-top: 10px; padding: 10px 12px;
+    border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+    font-size: 13.5px; line-height: 1.55; resize: vertical; outline: none;
+  }
+  .parser-area:focus { border-color: rgba(var(--team-rgb), 0.7); }
+  .parser-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .parser-result { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,0.025); }
+  .parser-summary { font-size: 12.5px; font-weight: 700; color: #D6E0EB; }
+  .preview-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .pchip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 99px; background: var(--panel-3); border: 1px solid var(--line); }
+  .pchip.guest { border-color: rgba(251,191,36,0.45); color: #FDE68A; }
+  .pchip small { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+
+  .share-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .share-text {
+    width: 100%; min-height: 180px; margin-top: 12px; padding: 10px 12px;
+    border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); color: #DCE5EF;
+    font-size: 12.5px; line-height: 1.55; resize: vertical; outline: none;
+  }
+
+  /* ── Toast & drag ghost ─────────────────── */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + var(--safe-b)); z-index: 120;
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    max-width: calc(100vw - 28px); padding: 10px 16px; border-radius: 999px;
+    background: rgba(15,23,35,0.96); border: 1px solid var(--line-2); color: #fff;
+    font-size: 13px; font-weight: 700; text-align: center;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .drag-ghost {
+    position: fixed; z-index: 200; pointer-events: none;
+    transform: translate(-50%, -50%) scale(1.06); opacity: 0.94;
+    padding: 8px 12px; border-radius: 12px;
+    background: rgb(var(--team-rgb)); color: var(--team-ink);
+    border: 2px solid rgba(255,255,255,0.9);
+    font-size: 13px; font-weight: 800;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+    white-space: nowrap;
+  }
+  body.sheet-open { overflow: hidden; }
+
+  .foot { margin: 26px 0 0; text-align: center; font-size: 11px; letter-spacing: 0.02em; color: var(--dim); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="crest" id="crest" aria-hidden="true">우리</div>
+      <div class="brand-info">
+        <h1 id="teamTitle">우리팀</h1>
+        <p class="match-line" id="matchLine"></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-sm btn-ghost" id="shareBtn" aria-label="공유">공유</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="quickSettingsBtn" aria-label="팀 설정">팀 설정</button>
+    </div>
+  </header>
+
+  <nav class="viewtabs" id="viewTabs" aria-label="화면 전환">
+    <button type="button" class="viewtab active" data-view="board" role="tab">전술판</button>
+    <button type="button" class="viewtab" data-view="roster" role="tab">선수단 <span class="viewtab-n" id="tabRosterN"></span></button>
+    <button type="button" class="viewtab" data-view="settings" role="tab">팀 설정</button>
+  </nav>
+
+  <main>
+    <!-- ══ 전술판 ══ -->
+    <section class="view active" id="view-board" aria-label="전술판">
+      <div class="board-grid">
+        <div class="pitch-panel card">
+          <div class="board-top-row">
+            <div class="qbar" id="quarterBar" role="tablist" aria-label="쿼터"></div>
+            <div class="board-tools">
+              <button type="button" class="btn btn-sm btn-team" id="autoFillBtn">자동 배치</button>
+              <button type="button" class="btn btn-sm" id="copyPrevBtn">이전 쿼터</button>
+              <button type="button" class="btn btn-sm btn-ghost-danger" id="clearQBtn">비우기</button>
+            </div>
+          </div>
+          <div class="fmbar" id="formationBar" aria-label="포메이션"></div>
+          <div class="pitch-wrap">
+            <div class="pitch" id="pitch" data-mode="11">
+              <div class="pitch-lines" id="pitchLines" aria-hidden="true"></div>
+              <div class="slots" id="slots"></div>
+              <div class="empty-hero" id="emptyHero">
+                <h3>전술판을 시작해 보세요</h3>
+                <p>팀 이름과 선수 명단만 넣으면 쿼터별 라인업과 출전 기록을 바로 짤 수 있어요.</p>
+                <div class="empty-actions">
+                  <button type="button" class="btn btn-team" data-empty-act="sample">청룡FC 샘플 불러오기</button>
+                  <button type="button" class="btn" data-empty-act="paste">카톡·밴드 명단 붙여넣기</button>
+                  <button type="button" class="btn btn-ghost" data-empty-act="settings">팀 설정</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="pitch-hint">빈 자리를 탭해 선수를 배치하세요 · 선수끼리 탭하거나 끌어서 자리를 바꿀 수 있어요</p>
+        </div>
+
+        <aside class="side-col">
+          <div class="card side-card">
+            <div class="card-head">
+              <h2>출전 기록</h2>
+              <span class="pill" id="fairnessPill">편차 0Q</span>
+            </div>
+            <p class="card-sub">탭하면 이번 쿼터에 넣거나 뺄 수 있어요.<span class="legend-dot in"></span>참석<span class="legend-dot maybe"></span>미정<span class="legend-dot guest"></span>용병</p>
+            <div class="track-list" id="trackList"></div>
+          </div>
+          <div class="card side-card">
+            <div class="card-head">
+              <h2>감독 메모</h2>
+              <span class="pill pill-ghost" id="memoQ">1Q</span>
+            </div>
+            <textarea class="memo" id="memoBox" rows="3" maxlength="240" placeholder="예: 1Q 전방 압박 → 20분 교체, 상대 10번 마크"></textarea>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ══ 선수단 ══ -->
+    <section class="view" id="view-roster" aria-label="선수단">
+      <div class="card">
+        <div class="roster-top">
+          <div>
+            <h2 class="sec-title">선수단</h2>
+            <p class="sec-sub" id="rosterSummary"></p>
+          </div>
+          <div class="roster-actions">
+            <button type="button" class="btn btn-team" id="openParserBtn">명단 붙여넣기</button>
+            <button type="button" class="btn" id="loadSampleBtn">청룡FC 샘플 불러오기</button>
+          </div>
+        </div>
+        <div class="add-row">
+          <button type="button" class="btn btn-dash" data-add="player">+ 선수 추가</button>
+          <button type="button" class="btn btn-dash amber" data-add="mercenary">+ 용병 추가</button>
+          <button type="button" class="btn btn-dash amber" data-add="friend">+ 지인 추가</button>
+        </div>
+        <div class="filter-row">
+          <div class="chips" id="filterChips"></div>
+          <input type="text" class="search" id="rosterSearch" placeholder="이름·역할 검색" autocomplete="off">
+        </div>
+        <div class="roster-grid" id="rosterGrid"></div>
+      </div>
+    </section>
+
+    <!-- ══ 팀 설정 ══ -->
+    <section class="view" id="view-settings" aria-label="팀 설정">
+      <div class="settings-grid">
+        <div class="card">
+          <h2 class="sec-title">팀 아이덴티티</h2>
+          <p class="sec-sub">팀 이름과 컬러가 전술판·공유 이미지 전체에 적용돼요.</p>
+          <label class="field"><span>팀 이름</span>
+            <input type="text" id="setName" maxlength="24" placeholder="예: 청룡FC" autocomplete="off">
+          </label>
+          <div class="field"><span>팀 컬러</span>
+            <div class="swatches" id="swatches"></div>
+            <div class="color-row">
+              <input type="color" id="setColor" value="#3B82F6" aria-label="팀 컬러 직접 선택">
+              <span id="colorHex">#3B82F6</span>
+            </div>
+          </div>
+          <label class="field"><span>경기 정보 (헤더·공유에 표시)</span>
+            <input type="text" id="setMatch" maxlength="70" placeholder="예: 12/20(일) 08:00 vs 백호FC · 시민운동장" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="card">
+          <h2 class="sec-title">경기 방식</h2>
+          <p class="sec-sub">11인제 축구 또는 5·6인제 풋살, 쿼터 수를 고를 수 있어요.</p>
+          <div class="seg" id="setMode"></div>
+          <p class="hint">모드를 바꾸면 쿼터 배치가 새 포메이션으로 초기화돼요. 선수단과 팀 설정은 그대로 남아요.</p>
+          <div class="field"><span>쿼터 수</span>
+            <div class="seg" id="setQuarters"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="sec-title">데이터 백업</h2>
+          <p class="hint" style="margin-top:6px;">모든 설정과 라인업은 이 브라우저(localStorage)에 자동 저장돼요. 다른 기기로 옮기거나 보관할 때는 JSON 파일을 써요.</p>
+          <div class="data-actions">
+            <button type="button" class="btn" id="exportJsonBtn">JSON 내보내기</button>
+            <button type="button" class="btn" id="importJsonBtn">JSON 불러오기</button>
+            <button type="button" class="btn btn-ghost-danger" id="resetAllBtn">전체 초기화</button>
+          </div>
+          <p class="hint" id="saveStatus">자동 저장됨</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot">Universal Tactics Board · 단일 HTML 웹앱 · 인터넷 연결 없이 동작</p>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ════════════════════════════════════════════════════════════
+     상수 · 데이터 모델
+     ════════════════════════════════════════════════════════════ */
+  var STORAGE_KEY = 'universal_tactics_board_v1';
+  var QUARTER_KEY = 'utb_quarter';
+  var FONT = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif';
+  var COND = '"Barlow Condensed","DIN Condensed","Arial Narrow","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+
+  var STATUS_LABEL = { in: '참석', maybe: '미정', out: '불참', none: '미참여' };
+  var STATUS_COLOR = { in: '#22C55E', maybe: '#F59E0B', out: '#EF4444', none: '#64748B', guest: '#FBBF24' };
+
+  function fm(list) {
+    return list.map(function (a) { return { pos: a[0], x: a[1], y: a[2] }; });
+  }
+
+  var MODES = {
+    '11': {
+      label: '11인제 축구', short: '11인', count: 11, vbW: 300, vbH: 400, ratio: 4 / 3, def: '4-2-3-1',
+      formations: {
+        '4-2-3-1': fm([['ST',50,16],['LW',15,31],['CAM',50,34],['RW',85,31],['CDM',34,52],['CDM',66,52],['LB',13,71],['LCB',38,74],['RCB',62,74],['RB',87,71],['GK',50,89]]),
+        '4-3-3': fm([['LW',15,20],['ST',50,15],['RW',85,20],['LCM',26,45],['CDM',50,53],['RCM',74,45],['LB',13,71],['LCB',38,74],['RCB',62,74],['RB',87,71],['GK',50,89]]),
+        '4-4-2': fm([['LS',36,17],['RS',64,17],['LM',14,43],['LCM',38,47],['RCM',62,47],['RM',86,43],['LB',13,71],['LCB',38,74],['RCB',62,74],['RB',87,71],['GK',50,89]]),
+        '3-5-2': fm([['LS',36,17],['RS',64,17],['LWB',13,46],['LCM',34,43],['CAM',50,35],['RCM',66,43],['RWB',87,46],['LCB',25,73],['CB',50,75],['RCB',75,73],['GK',50,89]]),
+        '3-4-3': fm([['LW',15,21],['ST',50,15],['RW',85,21],['LM',14,47],['LCM',39,49],['RCM',61,49],['RM',86,47],['LCB',25,73],['CB',50,75],['RCB',75,73],['GK',50,89]])
+      }
+    },
+    '5': {
+      label: '5인제 풋살', short: '5인', count: 5, vbW: 300, vbH: 375, ratio: 1.25, def: '1-2-1',
+      formations: {
+        '1-2-1': fm([['PIV',50,17],['ALA',20,46],['ALA',80,46],['FIX',50,70],['GK',50,89]]),
+        '2-2': fm([['FW',32,19],['FW',68,19],['DF',30,52],['DF',70,52],['GK',50,89]]),
+        '1-1-2': fm([['PIV',50,16],['MID',50,44],['DF',29,68],['DF',71,68],['GK',50,89]]),
+        '3-1': fm([['PIV',50,20],['DF',22,60],['DF',50,70],['DF',78,60],['GK',50,89]])
+      }
+    },
+    '6': {
+      label: '6인제 풋살', short: '6인', count: 6, vbW: 300, vbH: 375, ratio: 1.25, def: '2-1-2',
+      formations: {
+        '2-1-2': fm([['FW',30,18],['FW',70,18],['MID',50,43],['DF',30,66],['DF',70,66],['GK',50,89]]),
+        '1-2-1-1': fm([['PIV',50,16],['CAM',50,34],['MID',27,52],['MID',73,52],['DF',50,71],['GK',50,89]]),
+        '2-2-1': fm([['FW',50,17],['MID',28,42],['MID',72,42],['DF',30,66],['DF',70,66],['GK',50,89]]),
+        '3-2': fm([['FW',30,28],['FW',70,28],['DF',24,64],['DF',50,70],['DF',76,64],['GK',50,89]])
+      }
+    }
+  };
+
+  var PRESET_COLORS = [
+    ['#E91E63', '핑크'], ['#3B82F6', '로열 블루'], ['#22C55E', '그린'], ['#F97316', '오렌지'],
+    ['#EAB308', '골드'], ['#8B5CF6', '바이올렛'], ['#EF4444', '크림슨'], ['#14B8A6', '틸']
+  ];
+
+  var SAMPLE = {
+    team: { name: '청룡FC', color: '#E91E63', mode: '11', quarters: 4, match: 'vs 백호FC · 시민운동장 · 12/20(일) 08:00' },
+    roles: { '김동현86': '감독', '이재훈89': '코치', '박성민 95': '총무', '최영수83': '전력분석', '강태호83': '회장', '조현우 80': '단장', '윤성호 80': '고문 · GK' },
+    in: ['한승우90', '오민재91', '서재원70', '임도현90', '박성민 95', '이재훈89', '홍시우99', '최영수83', '김동현86'],
+    maybe: ['신우진89', '배현준93'],
+    out: ['문지호99', '양준영99', '송민호93', '노윤상00', '하준서/87', '백승현87', '남기훈81', '심재윤92', '안도균89', '장석민 80', '류지민92', '권도윤88', '민경훈83', '강태호83', '표승호91', '탁현민82', '채우빈85', '진성훈91', '도경민86', '위성민90', '주원빈81'],
+    none: ['구자민92', '나윤호92', '목지환93', '조현우 80', '맹지성99', '범준혁 82', '윤성호 80', '은도현87', '설민규94', '형우진93', '어준석 90'],
+    guests: [
+      { name: '용병1', role: '밴드 용병', type: 'mercenary' },
+      { name: '용병2', role: '당근 용병', type: 'mercenary' }
+    ]
+  };
+
+  var PARSER_SAMPLE = [
+    '[일요일 운동 공지] 12/20(일) 08:00 vs 백호FC',
+    '참석: 김동현86, 이재훈89, 임도현90, 박성민 95',
+    '미정: 신우진89, 배현준93',
+    '불참: 위성민90, 권도윤88',
+    '용병: 용병1, 용병2'
+  ].join('\n');
+
+  /* ════════════════════════════════════════════════════════════
+     유틸
+     ════════════════════════════════════════════════════════════ */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function clamp(n, lo, hi) { n = parseInt(n, 10); if (isNaN(n)) n = lo; return Math.max(lo, Math.min(hi, n)); }
+  function hexToRgb(hex) {
+    var h = String(hex || '#3B82F6').replace('#', '').trim();
+    if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) h = '3B82F6';
+    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+  }
+  function luminance(c) {
+    function f(v) { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+  }
+  function inkFor(c) { return luminance(c) > 0.52 ? '#0B111B' : '#FFFFFF'; }
+  function rgbaStr(hex, a) { var c = hexToRgb(hex); return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + a + ')'; }
+  function lighten(hex, amt) {
+    var c = hexToRgb(hex);
+    return 'rgb(' + Math.min(255, c.r + amt) + ',' + Math.min(255, c.g + amt) + ',' + Math.min(255, c.b + amt) + ')';
+  }
+  function crestText(name) {
+    var s = String(name || '우리팀').trim() || '우리팀';
+    var latin = s.match(/[A-Za-z]+/g);
+    if (latin && /^[\x00-\x7F\s]+$/.test(s)) {
+      return latin.map(function (w) { return w.charAt(0).toUpperCase(); }).slice(0, 2).join('');
+    }
+    return s.replace(/\s+/g, '').slice(0, 2);
+  }
+  function shortName(n) {
+    var s = String(n == null ? '' : n).trim();
+    s = s.replace(/\s*\d{2}$/, '').replace(/\/\d{2}$/, '').trim();
+    return s || String(n == null ? '' : n).trim();
+  }
+  function normKey(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+  function safeFileName(s) { return String(s || '').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 30) || 'team'; }
+  function dateStamp() {
+    var d = new Date();
+    function p(n) { return String(n).padStart(2, '0'); }
+    return '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2300);
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     상태
+     ════════════════════════════════════════════════════════════ */
+  var state = null;
+  var ui = {
+    view: 'board', quarter: 1, selectedSlot: null,
+    rosterFilter: 'all', rosterSearch: '',
+    pickerSlot: null, pickerSearch: '',
+    parserText: '', lastParsed: null
+  };
+  var lastSavedText = '';
+  var pendingClearTimer = null;
+
+  function blankQuarter(mode) {
+    return { formation: MODES[mode].def, slots: new Array(MODES[mode].count).fill(null), memo: '' };
+  }
+  function defaultState() {
+    return {
+      v: 1,
+      team: { name: '우리팀', color: '#3B82F6', mode: '11', quarters: 4, match: '' },
+      players: [],
+      quarters: { 1: blankQuarter('11'), 2: blankQuarter('11'), 3: blankQuarter('11'), 4: blankQuarter('11') },
+      seq: 0
+    };
+  }
+  function ensureQuarterFor(st, q) {
+    var mode = st.team.mode;
+    var cfg = MODES[mode];
+    if (!st.quarters) st.quarters = {};
+    var qd = st.quarters[q];
+    if (!qd || typeof qd !== 'object') { st.quarters[q] = blankQuarter(mode); return; }
+    if (!cfg.formations[qd.formation]) qd.formation = cfg.def;
+    if (!Array.isArray(qd.slots)) qd.slots = [];
+    if (qd.slots.length !== cfg.count) {
+      var arr = new Array(cfg.count).fill(null);
+      for (var i = 0; i < Math.min(qd.slots.length, cfg.count); i++) arr[i] = qd.slots[i] || null;
+      qd.slots = arr;
+    }
+    if (typeof qd.memo !== 'string') qd.memo = '';
+  }
+  function ensureQuarter(q) { ensureQuarterFor(state, q); }
+
+  function sanitizeState(d) {
+    var s = defaultState();
+    if (!d || typeof d !== 'object') return s;
+    var t = d.team || {};
+    s.team.name = typeof t.name === 'string' ? t.name.slice(0, 40) : s.team.name;
+    s.team.color = /^#[0-9a-fA-F]{6}$/.test(t.color || '') ? t.color.toUpperCase() : s.team.color;
+    s.team.mode = MODES[t.mode] ? t.mode : '11';
+    s.team.quarters = [2, 3, 4].indexOf(parseInt(t.quarters, 10)) >= 0 ? parseInt(t.quarters, 10) : 4;
+    s.team.match = typeof t.match === 'string' ? t.match.slice(0, 90) : '';
+    s.seq = Number.isFinite(+d.seq) ? +d.seq : 0;
+    if (Array.isArray(d.players)) {
+      s.players = d.players.filter(function (p) { return p && typeof p.name === 'string' && p.name.trim(); }).map(function (p) {
+        var id = typeof p.id === 'string' && p.id ? p.id : (s.seq++, 'p' + s.seq);
+        return {
+          id: id,
+          name: p.name.slice(0, 30),
+          status: STATUS_LABEL[p.status] ? p.status : 'in',
+          role: typeof p.role === 'string' ? p.role.slice(0, 40) : '',
+          note: typeof p.note === 'string' ? p.note.slice(0, 60) : '',
+          guest: !!p.guest,
+          guestType: p.guest ? (p.guestType === 'friend' ? 'friend' : 'mercenary') : null,
+          gk: !!p.gk
+        };
+      });
+    }
+    if (d.quarters && typeof d.quarters === 'object') {
+      for (var q = 1; q <= 4; q++) {
+        if (d.quarters[q] && typeof d.quarters[q] === 'object') {
+          s.quarters[q] = {
+            formation: typeof d.quarters[q].formation === 'string' ? d.quarters[q].formation : MODES[s.team.mode].def,
+            slots: Array.isArray(d.quarters[q].slots) ? d.quarters[q].slots.slice() : [],
+            memo: typeof d.quarters[q].memo === 'string' ? d.quarters[q].memo.slice(0, 400) : ''
+          };
+        }
+      }
+    }
+    for (var qq = 1; qq <= 4; qq++) ensureQuarterFor(s, qq);
+    var ids = {};
+    s.players.forEach(function (p) { ids[p.id] = true; });
+    for (var q2 = 1; q2 <= 4; q2++) {
+      s.quarters[q2].slots = s.quarters[q2].slots.map(function (x) { return (x && ids[x]) ? x : null; });
+    }
+    return s;
+  }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      return sanitizeState(JSON.parse(raw));
+    } catch (e) { return null; }
+  }
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    lastSavedText = '자동 저장됨 · ' + new Date().toLocaleTimeString('ko-KR', { hour12: false });
+    var el = $('#saveStatus');
+    if (el) el.textContent = lastSavedText;
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     파생 값
+     ════════════════════════════════════════════════════════════ */
+  function modeCfg() { return MODES[state.team.mode]; }
+  function playerById(id) {
+    for (var i = 0; i < state.players.length; i++) if (state.players[i].id === id) return state.players[i];
+    return null;
+  }
+  function playerByKey(k) {
+    for (var i = 0; i < state.players.length; i++) if (normKey(state.players[i].name) === k) return state.players[i];
+    return null;
+  }
+  function playedCount(pid, excludeQ) {
+    var n = 0;
+    for (var q = 1; q <= state.team.quarters; q++) {
+      if (excludeQ && q === excludeQ) continue;
+      var s = state.quarters[q];
+      if (s && s.slots.indexOf(pid) >= 0) n++;
+    }
+    return n;
+  }
+  function inQuarter(pid, q) { return state.quarters[q] && state.quarters[q].slots.indexOf(pid) >= 0; }
+  function isGK(p) { return !!(p && (p.gk || /GK|골키퍼|키퍼|골대/i.test((p.role || '') + ' ' + (p.note || '')))); }
+  function availCount() {
+    return state.players.filter(function (p) { return p.status === 'in' || p.guest; }).length;
+  }
+  function statusDotClass(p) { return p.guest ? 'guest' : (p.status || 'in'); }
+
+  /* ════════════════════════════════════════════════════════════
+     테마 · 헤더 · 뷰 전환
+     ════════════════════════════════════════════════════════════ */
+  function applyTheme() {
+    var c = hexToRgb(state.team.color);
+    var root = document.documentElement.style;
+    root.setProperty('--team', state.team.color);
+    root.setProperty('--team-rgb', c.r + ',' + c.g + ',' + c.b);
+    root.setProperty('--team-ink', inkFor(c));
+    document.title = (state.team.name || '우리팀').trim() + ' 전술판 · Universal Tactics Board';
+  }
+  function renderHeader() {
+    var t = state.team;
+    var name = (t.name || '').trim() || '우리팀';
+    $('#teamTitle').textContent = name;
+    $('#crest').textContent = crestText(name);
+    var match = (t.match || '').trim();
+    $('#matchLine').textContent = match || (MODES[t.mode].label + ' · ' + t.quarters + '쿼터 · 출전 가능 ' + availCount() + '명');
+    $('#tabRosterN').textContent = state.players.length ? String(state.players.length) : '';
+  }
+  function setView(v) {
+    ui.view = v;
+    $$('.viewtab').forEach(function (b) { b.classList.toggle('active', b.dataset.view === v); b.setAttribute('aria-selected', b.dataset.view === v ? 'true' : 'false'); });
+    $$('.view').forEach(function (s) { s.classList.toggle('active', s.id === 'view-' + v); });
+    if (v === 'board') { renderBoard(); }
+    if (v === 'roster') { renderRoster(); }
+    if (v === 'settings') { renderSettings(); }
+  }
+  function renderAll() {
+    applyTheme();
+    renderHeader();
+    renderBoard();
+    renderRoster();
+    renderSettings();
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     전술판 렌더
+     ════════════════════════════════════════════════════════════ */
+  function pitchSVG() {
+    var mode = state.team.mode;
+    var g = '<g fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">';
+    if (mode === '11') {
+      return '<svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">' + g +
+        '<rect x="9" y="9" width="282" height="382" rx="1.5"/>' +
+        '<line x1="9" y1="200" x2="291" y2="200"/>' +
+        '<circle cx="150" cy="200" r="42"/>' +
+        '<rect x="80" y="9" width="140" height="60"/>' +
+        '<rect x="116" y="9" width="68" height="24"/>' +
+        '<rect x="128" y="1" width="44" height="8"/>' +
+        '<path d="M116 69 A38 38 0 0 0 184 69"/>' +
+        '<rect x="80" y="331" width="140" height="60"/>' +
+        '<rect x="116" y="367" width="68" height="24"/>' +
+        '<rect x="128" y="391" width="44" height="8"/>' +
+        '<path d="M116 331 A38 38 0 0 1 184 331"/>' +
+        '<path d="M9 22 A13 13 0 0 0 22 9"/>' +
+        '<path d="M278 9 A13 13 0 0 0 291 22"/>' +
+        '<path d="M9 378 A13 13 0 0 1 22 391"/>' +
+        '<path d="M291 378 A13 13 0 0 1 278 391"/>' +
+        '</g><g fill="rgba(255,255,255,0.62)">' +
+        '<circle cx="150" cy="200" r="2.2"/><circle cx="150" cy="52" r="2.2"/><circle cx="150" cy="348" r="2.2"/></g></svg>';
+    }
+    return '<svg viewBox="0 0 300 375" preserveAspectRatio="none" aria-hidden="true">' + g +
+      '<rect x="10" y="8" width="280" height="359" rx="1.5"/>' +
+      '<line x1="10" y1="187.5" x2="290" y2="187.5"/>' +
+      '<circle cx="150" cy="187.5" r="38"/>' +
+      '<path d="M88 8 A62 62 0 0 0 212 8"/>' +
+      '<path d="M88 367 A62 62 0 0 1 212 367"/>' +
+      '<rect x="133" y="0" width="34" height="8"/>' +
+      '<rect x="133" y="367" width="34" height="8"/>' +
+      '</g><g fill="rgba(255,255,255,0.62)">' +
+      '<circle cx="150" cy="187.5" r="2.2"/><circle cx="150" cy="54" r="2.2"/><circle cx="150" cy="321" r="2.2"/></g></svg>';
+  }
+
+  function renderBoard() {
+    ensureQuarter(ui.quarter);
+    var cfg = MODES[state.team.mode];
+    var q = ui.quarter;
+    var qd = state.quarters[q];
+
+    // quarter tabs
+    var qbar = $('#quarterBar');
+    qbar.innerHTML = '';
+    for (var i = 1; i <= state.team.quarters; i++) {
+      (function (qi) {
+        var st = state.quarters[qi];
+        var filled = st.slots.filter(Boolean).length;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'qtab' + (qi === q ? ' active' : '');
+        b.dataset.q = String(qi);
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', qi === q ? 'true' : 'false');
+        b.innerHTML = '<span class="qtab-q">' + qi + 'Q</span><span class="qtab-n">' + filled + '/' + cfg.count + '</span>';
+        b.addEventListener('click', function () {
+          ui.quarter = qi; ui.selectedSlot = null;
+          try { sessionStorage.setItem(QUARTER_KEY, String(qi)); } catch (e) {}
+          renderBoard();
+        });
+        qbar.appendChild(b);
+      })(i);
+    }
+
+    // formation chips
+    var fbar = $('#formationBar');
+    fbar.innerHTML = '';
+    Object.keys(cfg.formations).forEach(function (fn) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fmchip' + (qd.formation === fn ? ' active' : '');
+      b.textContent = fn;
+      b.addEventListener('click', function () { changeFormation(q, fn); });
+      fbar.appendChild(b);
+    });
+
+    // pitch
+    var pitch = $('#pitch');
+    pitch.dataset.mode = state.team.mode;
+    $('#pitchLines').innerHTML = pitchSVG();
+
+    var slotsEl = $('#slots');
+    slotsEl.innerHTML = '';
+    var fmDef = cfg.formations[qd.formation] || cfg.formations[cfg.def];
+    fmDef.forEach(function (s, idx) {
+      var pid = qd.slots[idx];
+      var p = pid ? playerById(pid) : null;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'slot' + (p ? ' filled' : ' empty') + (p && p.guest ? ' guest' : '') + (s.pos === 'GK' ? ' gk' : '') + (ui.selectedSlot === idx ? ' selected' : '');
+      btn.style.left = s.x + '%';
+      btn.style.top = s.y + '%';
+      btn.dataset.slot = String(idx);
+      btn.dataset.filled = p ? '1' : '0';
+      btn.setAttribute('aria-label', p ? (s.pos + ' ' + p.name) : (s.pos + ' 빈 자리'));
+      if (p) btn.setAttribute('aria-pressed', ui.selectedSlot === idx ? 'true' : 'false');
+      var inner = '<span class="token">' + esc(s.pos) + '</span>';
+      if (p) {
+        inner += '<span class="tag"><span class="tag-name">' + esc(shortName(p.name)) + '</span><span class="tag-q">' + playedCount(p.id) + 'Q</span></span>';
+      }
+      btn.innerHTML = inner;
+      slotsEl.appendChild(btn);
+    });
+
+    // clear button state reset
+    var cb = $('#clearQBtn');
+    if (cb) { cb.dataset.arm = ''; cb.textContent = '비우기'; }
+
+    // memo
+    var memo = $('#memoBox');
+    if (document.activeElement !== memo) memo.value = qd.memo || '';
+    $('#memoQ').textContent = q + 'Q';
+
+    // empty hero
+    var hero = $('#emptyHero');
+    if (hero) hero.hidden = state.players.length > 0;
+
+    renderTrackList();
+  }
+
+  function posAt(q, idx) {
+    var cfg = MODES[state.team.mode];
+    var fmDef = cfg.formations[state.quarters[q].formation] || cfg.formations[cfg.def];
+    return fmDef[idx] ? fmDef[idx].pos : '';
+  }
+
+  function renderTrackList() {
+    var box = $('#trackList');
+    var q = ui.quarter;
+    if (!state.players.length) {
+      box.innerHTML = '<p class="empty-line">선수단을 불러오면 여기에 선수별 출전 쿼터가 표시돼요.</p>';
+      $('#fairnessPill').textContent = '편차 0Q';
+      return;
+    }
+    var avail = state.players.filter(function (p) { return p.status === 'in' || p.status === 'maybe' || p.guest; });
+    if (!avail.length) {
+      box.innerHTML = '<p class="empty-line">참석·미정·용병 선수가 없어요. 선수단 탭에서 참석 상태를 바꿔 보세요.</p>';
+      $('#fairnessPill').textContent = '편차 0Q';
+      return;
+    }
+    function rank(p) { return (p.guest || p.status === 'in') ? 0 : 1; }
+    avail.sort(function (a, b) {
+      return playedCount(a.id) - playedCount(b.id) || rank(a) - rank(b) || String(a.name).localeCompare(String(b.name), 'ko');
+    });
+    box.innerHTML = avail.map(function (p) {
+      var played = playedCount(p.id);
+      var on = inQuarter(p.id, q);
+      var pips = '';
+      for (var i = 1; i <= state.team.quarters; i++) pips += '<span class="pip' + (inQuarter(p.id, i) ? ' on' : '') + '"></span>';
+      return '<button type="button" class="track-row' + (on ? ' on' : '') + '" data-pid="' + esc(p.id) + '" aria-label="' + esc(p.name + ' ' + played + '쿼터 ' + (on ? '출전' : '대기')) + '">' +
+        '<span class="dot ' + statusDotClass(p) + '"></span>' +
+        '<span class="tr-name">' + esc(p.name) + (p.guest ? '<span class="mini-tag">' + (p.guestType === 'friend' ? '지인' : '용병') + '</span>' : '') + '</span>' +
+        '<span class="pips">' + pips + '</span>' +
+        '<span class="count-badge' + (played > 0 ? ' has' : '') + '">' + played + 'Q</span>' +
+        '</button>';
+    }).join('');
+    var counts = avail.map(function (p) { return playedCount(p.id); });
+    var spread = Math.max.apply(null, counts) - Math.min.apply(null, counts);
+    var el = $('#fairnessPill');
+    el.textContent = '편성 ' + avail.filter(function (p) { return inQuarter(p.id, q); }).length + '/' + avail.length + ' · 편차 ' + spread + 'Q';
+  }
+
+  function onSlotClick(idx) {
+    if (suppressClick) return;
+    var qd = state.quarters[ui.quarter];
+    var pid = qd.slots[idx];
+    if (ui.selectedSlot === null) {
+      if (!pid) { openPicker(idx); }
+      else { ui.selectedSlot = idx; renderBoard(); }
+    } else if (ui.selectedSlot === idx) {
+      if (pid) { openPicker(idx); } else { ui.selectedSlot = null; renderBoard(); }
+    } else {
+      var a = ui.selectedSlot;
+      var pidA = qd.slots[a];
+      var pidB = qd.slots[idx];
+      qd.slots[a] = pidB; qd.slots[idx] = pidA;
+      ui.selectedSlot = null;
+      persist(); renderBoard();
+      var na = pidA ? shortName(playerById(pidA).name) : '';
+      var nb = pidB ? shortName(playerById(pidB).name) : '';
+      if (na && nb) toast(na + ' ↔ ' + nb + ' 자리를 바꿨어요');
+      else if (na) toast(na + ' → ' + posAt(ui.quarter, idx) + ' 이동');
+      else if (nb) toast(nb + ' → ' + posAt(ui.quarter, a) + ' 이동');
+    }
+  }
+
+  function changeFormation(q, fn) {
+    var cfg = MODES[state.team.mode];
+    if (!cfg.formations[fn]) return;
+    var qd = state.quarters[q];
+    if (qd.formation === fn) return;
+    var existing = qd.slots.filter(Boolean);
+    var slots = new Array(cfg.count).fill(null);
+    existing.slice(0, cfg.count).forEach(function (pid, i) { slots[i] = pid; });
+    qd.formation = fn; qd.slots = slots;
+    ui.selectedSlot = null;
+    persist(); renderBoard();
+    toast(q + 'Q 포메이션 ' + fn);
+  }
+
+  function autoFillQuarter(q, st) {
+    st = st || state;
+    var cfg = MODES[st.team.mode];
+    ensureQuarterFor(st, q);
+    var qd = st.quarters[q];
+    var fmDef = cfg.formations[qd.formation] || cfg.formations[cfg.def];
+    function countIn(pid) {
+      var n = 0;
+      for (var i = 1; i <= st.team.quarters; i++) {
+        if (i === q) continue;
+        var s = st.quarters[i];
+        if (s && s.slots.indexOf(pid) >= 0) n++;
+      }
+      return n;
+    }
+    function sortPool(list) {
+      return list.slice().sort(function (a, b) {
+        return countIn(a.id) - countIn(b.id) || String(a.name).localeCompare(String(b.name), 'ko');
+      });
+    }
+    var primary = sortPool(st.players.filter(function (p) { return p.status === 'in' || p.guest; }));
+    var secondary = sortPool(st.players.filter(function (p) { return p.status === 'maybe'; }));
+    var pool = primary.concat(secondary);
+    var slots = new Array(cfg.count).fill(null);
+    fmDef.forEach(function (s, idx) {
+      if (!pool.length) return;
+      var pickIdx = 0;
+      if (s.pos === 'GK') {
+        for (var i = 0; i < pool.length; i++) if (isGK(pool[i])) { pickIdx = i; break; }
+      }
+      slots[idx] = pool[pickIdx].id;
+      pool.splice(pickIdx, 1);
+    });
+    qd.slots = slots;
+    return slots.filter(Boolean).length;
+  }
+
+  function onAutoFill() {
+    if (!state.players.length) { toast('선수단을 먼저 채워 주세요'); return; }
+    var n = autoFillQuarter(ui.quarter);
+    ui.selectedSlot = null;
+    persist(); renderBoard();
+    if (!n) toast('출전 가능한 선수가 없어요 (참석·용병 확인)');
+    else toast(ui.quarter + 'Q 자동 배치 완료 · ' + n + '/' + MODES[state.team.mode].count + '명');
+  }
+  function onCopyPrev() {
+    var q = ui.quarter;
+    if (q === 1) { toast('1Q는 이전 쿼터가 없어요'); return; }
+    var prev = state.quarters[q - 1];
+    var cur = state.quarters[q];
+    var cfg = MODES[state.team.mode];
+    cur.formation = cfg.formations[prev.formation] ? prev.formation : cfg.def;
+    cur.slots = prev.slots.slice(0, cfg.count);
+    while (cur.slots.length < cfg.count) cur.slots.push(null);
+    ui.selectedSlot = null;
+    persist(); renderBoard();
+    toast((q - 1) + 'Q 라인업을 ' + q + 'Q에 복사했어요');
+  }
+  function onClearQ() {
+    var btn = $('#clearQBtn');
+    if (btn.dataset.arm === '1') {
+      state.quarters[ui.quarter].slots = new Array(MODES[state.team.mode].count).fill(null);
+      ui.selectedSlot = null;
+      persist(); renderBoard();
+      toast(ui.quarter + 'Q 배치를 비웠어요');
+      return;
+    }
+    btn.dataset.arm = '1'; btn.textContent = '한 번 더 탭';
+    clearTimeout(pendingClearTimer);
+    pendingClearTimer = setTimeout(function () { btn.dataset.arm = ''; btn.textContent = '비우기'; }, 2600);
+  }
+  function toggleTrackPlayer(pid) {
+    var p = playerById(pid);
+    if (!p) return;
+    var q = ui.quarter;
+    var qd = state.quarters[q];
+    var at = qd.slots.indexOf(pid);
+    if (at >= 0) {
+      qd.slots[at] = null;
+      persist(); renderBoard();
+      toast(shortName(p.name) + ' · ' + q + 'Q에서 뺐어요');
+      return;
+    }
+    var empty = qd.slots.indexOf(null);
+    if (empty >= 0) {
+      qd.slots[empty] = pid;
+      ui.selectedSlot = null;
+      persist(); renderBoard();
+      toast(shortName(p.name) + ' → ' + q + 'Q ' + posAt(q, empty));
+    } else {
+      toast('빈 자리가 없어요 · 자리를 비우거나 선수끼리 바꿔 보세요');
+    }
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     시트(모달) · 확인 대화상자
+     ════════════════════════════════════════════════════════════ */
+  var pendingConfirm = null;
+  function openSheet(html) {
+    var bd = $('#sheetBackdrop');
+    var sheet = $('#sheet');
+    sheet.innerHTML = html;
+    bd.classList.add('open');
+    bd.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('sheet-open');
+    $$('[data-close]', sheet).forEach(function (b) { b.addEventListener('click', closeSheet); });
+  }
+  function closeSheet() {
+    var bd = $('#sheetBackdrop');
+    bd.classList.remove('open');
+    bd.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('sheet-open');
+    $('#sheet').innerHTML = '';
+    ui.pickerSlot = null;
+    if (pendingConfirm) { var r = pendingConfirm; pendingConfirm = null; r(false); }
+  }
+  function confirmDialog(opts) {
+    return new Promise(function (resolve) {
+      pendingConfirm = resolve;
+      openSheet(
+        '<div class="sheet-head"><h3 class="sheet-title">' + esc(opts.title || '확인') + '</h3></div>' +
+        '<p class="sheet-desc">' + esc(opts.desc || '') + '</p>' +
+        '<div class="sheet-foot">' +
+        '<button type="button" class="btn" id="cfCancel">취소</button>' +
+        '<button type="button" class="btn ' + (opts.danger ? 'btn-danger' : 'btn-team') + '" id="cfOk">' + esc(opts.okText || '확인') + '</button>' +
+        '</div>'
+      );
+      $('#cfCancel').addEventListener('click', function () { var r = pendingConfirm; pendingConfirm = null; closeSheet(); if (r) r(false); });
+      $('#cfOk').addEventListener('click', function () { var r = pendingConfirm; pendingConfirm = null; closeSheet(); if (r) r(true); });
+    });
+  }
+
+  /* ── 포지션 선수 선택 ── */
+  function openPicker(slotIdx) {
+    ui.pickerSlot = slotIdx;
+    ui.pickerSearch = '';
+    renderPickerSheet();
+  }
+  function renderPickerSheet() {
+    var cfg = MODES[state.team.mode];
+    var q = ui.quarter;
+    var qd = state.quarters[q];
+    var fmDef = cfg.formations[qd.formation] || cfg.formations[cfg.def];
+    var slotIdx = ui.pickerSlot;
+    if (slotIdx == null || !fmDef[slotIdx]) { closeSheet(); return; }
+    var pos = fmDef[slotIdx].pos;
+    var curPid = qd.slots[slotIdx];
+    var html =
+      '<div class="sheet-head">' +
+        '<div><span class="sheet-kicker">' + q + 'Q · ' + esc(pos) + ' 포지션</span><h3 class="sheet-title">' + (curPid ? '선수 변경' : '선수 선택') + '</h3></div>' +
+        '<button type="button" class="icon-btn" data-close>닫기</button>' +
+      '</div>' +
+      '<input type="text" class="search" id="pickerSearch" placeholder="이름·역할 검색" value="' + esc(ui.pickerSearch) + '" autocomplete="off">' +
+      '<div class="picker-list" id="pickerList"></div>' +
+      '<div class="sheet-foot">' +
+        (curPid ? '<button type="button" class="btn btn-ghost-danger" id="pickerClear">이 자리 비우기</button>' : '') +
+        '<button type="button" class="btn" data-close>닫기</button>' +
+      '</div>';
+    openSheet(html);
+    var searchEl = $('#pickerSearch');
+    searchEl.addEventListener('input', function () { ui.pickerSearch = searchEl.value; renderPickerList(slotIdx); });
+    var clr = $('#pickerClear');
+    if (clr) clr.addEventListener('click', function () {
+      state.quarters[q].slots[slotIdx] = null;
+      ui.selectedSlot = null;
+      persist(); closeSheet(); renderBoard();
+      toast('자리를 비웠어요');
+    });
+    renderPickerList(slotIdx);
+  }
+  function renderPickerList(slotIdx) {
+    var box = $('#pickerList');
+    if (!box) return;
+    var q = ui.quarter;
+    var qd = state.quarters[q];
+    var curPid = qd.slots[slotIdx];
+    var term = ui.pickerSearch.trim().toLowerCase();
+    if (!state.players.length) {
+      box.innerHTML = '<p class="empty-line">선수단이 비어 있어요. 먼저 선수를 추가해 주세요.</p>';
+      return;
+    }
+    function rank(p) { return (p.guest || p.status === 'in') ? 0 : (p.status === 'maybe' ? 1 : 2); }
+    var pool = state.players.slice().sort(function (a, b) {
+      return rank(a) - rank(b) || playedCount(a.id) - playedCount(b.id) || String(a.name).localeCompare(String(b.name), 'ko');
+    });
+    var list = pool.filter(function (p) {
+      return !term || p.name.toLowerCase().indexOf(term) >= 0 || (p.role || '').toLowerCase().indexOf(term) >= 0;
+    });
+    if (!list.length) { box.innerHTML = '<p class="empty-line">검색 결과가 없어요.</p>'; return; }
+    box.innerHTML = list.map(function (p) {
+      var played = playedCount(p.id);
+      var isCur = p.id === curPid;
+      var elsewhere = !isCur && qd.slots.indexOf(p.id) >= 0;
+      var sub = p.role || (p.guest ? (p.guestType === 'friend' ? '지인' : '용병') : (STATUS_LABEL[p.status] || ''));
+      var dim = (!p.guest && (p.status === 'out' || p.status === 'none'));
+      return '<button type="button" class="pick-row' + (isCur ? ' cur' : '') + (dim ? ' dim' : '') + '" data-pick="' + esc(p.id) + '">' +
+        '<span class="dot ' + statusDotClass(p) + '"></span>' +
+        '<span class="pick-main"><span class="pick-name">' + esc(p.name) + '</span><span class="pick-sub">' + esc(sub) + '</span></span>' +
+        (elsewhere ? '<span class="pick-flag">다른 자리</span>' : '') +
+        (isCur ? '<span class="pick-flag cur">현재</span>' : '') +
+        '<span class="count-badge' + (played > 0 ? ' has' : '') + '">' + played + 'Q</span>' +
+        '</button>';
+    }).join('');
+    $$('[data-pick]', box).forEach(function (btn) {
+      btn.addEventListener('click', function () { assignToSlot(btn.dataset.pick, slotIdx); });
+    });
+  }
+  function assignToSlot(pid, idx, keepSelection) {
+    var p = playerById(pid);
+    if (!p) return;
+    var q = ui.quarter;
+    var qd = state.quarters[q];
+    var prev = qd.slots.indexOf(pid);
+    if (prev === idx) { closeSheet(); return; }
+    if (prev >= 0) qd.slots[prev] = null;
+    qd.slots[idx] = pid;
+    ui.selectedSlot = null;
+    persist();
+    if (!keepSelection) closeSheet();
+    renderBoard();
+    toast(shortName(p.name) + ' → ' + q + 'Q ' + posAt(q, idx));
+  }
+
+  /* ── 선수 편집 ── */
+  var sheetState = null;
+  function nextGuestName(type) {
+    var base = type === 'friend' ? '지인' : '용병';
+    var names = {};
+    state.players.forEach(function (p) { names[normKey(p.name)] = true; });
+    var n = 1;
+    while (names[normKey(base + n)]) n++;
+    return base + n;
+  }
+  function openPlayerSheet(pid, preset) {
+    var existing = pid ? playerById(pid) : null;
+    if (pid && !existing) return;
+    var p = existing ? Object.assign({}, existing) : Object.assign({ id: null, name: '', status: 'in', role: '', note: '', guest: false, guestType: null, gk: false }, preset || {});
+    sheetState = { pid: pid || null, guest: p.guest ? (p.guestType || 'mercenary') : 'player', status: p.status || 'in', deleteArmed: false, isNew: !existing };
+    var title = existing ? '선수 정보' : (p.guest ? (p.guestType === 'friend' ? '지인 추가' : '용병 추가') : '선수 추가');
+    var html =
+      '<div class="sheet-head">' +
+        '<div><span class="sheet-kicker">' + (existing ? '선수단' : '새 선수') + '</span><h3 class="sheet-title">' + title + '</h3></div>' +
+        '<button type="button" class="icon-btn" data-close>닫기</button>' +
+      '</div>' +
+      '<label class="form-field"><span>이름</span><input type="text" id="pfName" maxlength="24" placeholder="예: 홍길동" value="' + esc(p.name) + '" autocomplete="off"></label>' +
+      '<div class="form-field"><span>참석 상태</span><div class="seg seg-sm" id="pfStatus">' +
+        ['in', 'maybe', 'out', 'none'].map(function (k) {
+          return '<button type="button" class="seg-btn' + (sheetState.status === k ? ' active' : '') + '" data-st="' + k + '">' + STATUS_LABEL[k] + '</button>';
+        }).join('') +
+      '</div></div>' +
+      '<div class="form-field"><span>구분</span><div class="seg seg-sm" id="pfKind">' +
+        [['player', '일반'], ['mercenary', '용병'], ['friend', '지인']].map(function (k) {
+          return '<button type="button" class="seg-btn' + (sheetState.guest === k[0] ? ' active' : '') + '" data-kind="' + k[0] + '">' + k[1] + '</button>';
+        }).join('') +
+      '</div></div>' +
+      '<label class="form-field"><span>역할·메모 (선택)</span><input type="text" id="pfRole" maxlength="30" placeholder="예: 감독, GK, 총무" value="' + esc(p.role || '') + '" autocomplete="off"></label>' +
+      '<div class="sheet-foot">' +
+        (existing ? '<button type="button" class="btn btn-ghost-danger" id="pfDelete">삭제</button>' : '') +
+        '<button type="button" class="btn" data-close>취소</button>' +
+        '<button type="button" class="btn btn-team" id="pfSave">저장</button>' +
+      '</div>';
+    openSheet(html);
+    var nameInput = $('#pfName');
+    setTimeout(function () { try { nameInput.focus(); nameInput.select(); } catch (e) {} }, 60);
+    $('#pfStatus').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-st]'); if (!b) return;
+      sheetState.status = b.dataset.st;
+      $$('#pfStatus .seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+    });
+    $('#pfKind').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-kind]'); if (!b) return;
+      sheetState.guest = b.dataset.kind;
+      $$('#pfKind .seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+    });
+    $('#pfSave').addEventListener('click', function () { savePlayerSheet(); });
+    nameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); savePlayerSheet(); } });
+    var del = $('#pfDelete');
+    if (del) del.addEventListener('click', function () {
+      if (!sheetState.deleteArmed) { sheetState.deleteArmed = true; del.textContent = '한 번 더 탭하면 삭제'; return; }
+      deletePlayer(sheetState.pid);
+    });
+  }
+  function savePlayerSheet() {
+    var name = $('#pfName').value.trim();
+    if (!name) { toast('이름을 입력해 주세요'); $('#pfName').focus(); return; }
+    var status = sheetState.status;
+    var kind = sheetState.guest;
+    var role = $('#pfRole').value.trim();
+    var isGuest = kind !== 'player';
+    var duplicated = state.players.some(function (p) { return p.id !== sheetState.pid && normKey(p.name) === normKey(name); });
+    if (duplicated) { toast('같은 이름이 이미 있어요'); return; }
+    if (sheetState.pid) {
+      var p = playerById(sheetState.pid);
+      if (!p) { closeSheet(); return; }
+      p.name = name; p.status = status; p.guest = isGuest; p.guestType = isGuest ? kind : null; p.role = role;
+      if (/GK|골키퍼|키퍼/i.test(role)) p.gk = true;
+    } else {
+      state.seq++;
+      state.players.push({
+        id: 'p' + state.seq, name: name, status: status, role: role, note: '',
+        guest: isGuest, guestType: isGuest ? kind : null, gk: /GK|골키퍼|키퍼/i.test(role)
+      });
+    }
+    var wasNew = !sheetState.pid;
+    persist();
+    closeSheet();
+    renderAll();
+    if (ui.view !== 'roster') setView('roster');
+    toast(wasNew ? (name + ' 추가 완료') : '선수 정보를 저장했어요');
+  }
+  function deletePlayer(pid) {
+    var p = playerById(pid);
+    if (!p) { closeSheet(); return; }
+    state.players = state.players.filter(function (x) { return x.id !== pid; });
+    for (var q = 1; q <= 4; q++) {
+      state.quarters[q].slots = state.quarters[q].slots.map(function (x) { return x === pid ? null : x; });
+    }
+    persist(); closeSheet(); renderAll();
+    toast(shortName(p.name) + '을(를) 선수단에서 삭제했어요');
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     스마트 명단 파서
+     ════════════════════════════════════════════════════════════ */
+  function detectStatusText(s) {
+    if (!s) return null;
+    if (/(불참|불가|결석|미참석|참석\s*불가|안\s*됨|안됨|노쇼|❌|🙅|✖|✗)/.test(s)) return 'out';
+    if (/(미참여|미투표|미응답|무응답|미확인)/.test(s)) return 'none';
+    if (/(미정|보류|미확정|아마|모름|🤔|\?|？)/.test(s)) return 'maybe';
+    if (/(참석|참가|참여|가능|출전|확정|오케이|오켕|콜|✅|⭕|🙆|✔|✓)/.test(s)) return 'in';
+    if (/(^|[\s(\[/-])(OK|O|Y|YES)(?=$|[\s)\]/-])/i.test(s)) return 'in';
+    if (/(^|[\s(\[/-])(NO|N|X)(?=$|[\s)\]/-])/i.test(s)) return 'out';
+    return null;
+  }
+  function removeStatusWords(s) {
+    var r = s;
+    r = r.replace(/불참석|불참|미참석|미참여|미투표|미응답|무응답|미확정|미정|보류|참석|참가|참여|가능|출전|확정|오케이|오켕|결석|노쇼|콜/g, ' ');
+    r = r.replace(/(^|[\s(/\-])(OK|O|X|Y|NO|N)(?=$|[\s)/\-])/gi, ' ');
+    return r;
+  }
+  function cleanName(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    s = s.replace(/^[\s\-–—•·▪▶▷■□○●◇◆★☆>»]+/, '');
+    s = s.replace(/^\d+\s*[.)]\s*/, '');
+    s = s.replace(/^\(?\d+\)\s*/, '');
+    s = s.replace(/^[\u2460-\u2473]\s*/, '');
+    s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '');
+    s = s.replace(/[~!@#$%^&*_+=\\|<>{}]+$/g, '');
+    s = s.replace(/[\s,;:\-–—]+$/g, '');
+    return s.replace(/\s{2,}/g, ' ').trim();
+  }
+  function tokenizeNames(str) {
+    return String(str || '')
+      .split(/\s*[,，、;；|]\s*|\t+|\s{2,}|\s+\/\s+|\s*:\s*/)
+      .map(function (x) { return x.trim(); })
+      .filter(Boolean);
+  }
+  function parseToken(rawTok, defStatus, defGuest) {
+    var tok = String(rawTok || '').trim();
+    if (!tok) return null;
+    tok = tok.replace(/^[\s\-–—•·▪▶▷■□○●◇◆★☆>»]+/, '').replace(/^\d+\s*[.)]\s*/, '').replace(/^\(?\d+\)\s*/, '').replace(/^[\u2460-\u2473]\s*/, '');
+    if (/^(총|합계|이내|약|모집|대기|확정)\b/.test(tok)) return null;
+    if (/^\d+\s*(?:명|인|분)\s*(?:추가|모집|확정|참석)?$/.test(tok)) return null;
+    if (/^(참석자?|참가자?|참여자?|불참자?|미정자?|미참여자?|미투표자?|미응답자?)\s*(?:\(\s*\d+\s*(?:명|인|분)?\s*\)|\s*\d+\s*(?:명|인|분))?\s*$/.test(tok)) return null;
+    if (/^(용병|지인|게스트)\s*(?:\(\s*\d+\s*(?:명|인|분)?\s*\)|\s*\d+\s*(?:명|인|분))\s*$/.test(tok)) return null;
+    if (/^(용병|지인|게스트)$/.test(tok)) return null;
+
+    var status = null, note = '';
+    var s = tok.replace(/\(([^)]*)\)/g, function (all, inner) {
+      var st = detectStatusText(inner);
+      if (st) { if (!status) status = st; return ' '; }
+      var im = inner.trim();
+      if (im && !/용병|지인|게스트/.test(im)) { if (!note) note = im; return ' '; }
+      return ' ';
+    });
+    s = s.replace(/\[([^\]]*)\]/g, function (all, inner) {
+      var st = detectStatusText(inner);
+      if (st && !status) status = st;
+      return ' ';
+    });
+    var st2 = detectStatusText(s);
+    if (st2 && !status) status = st2;
+    s = removeStatusWords(s);
+
+    var guest = false, guestType = null;
+    if (/용병/.test(tok)) { guest = true; guestType = 'mercenary'; }
+    else if (/지인|친구|게스트|픽업/.test(tok)) { guest = true; guestType = 'friend'; }
+    if (!guest && defGuest) { guest = true; guestType = defGuest; }
+
+    s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '');
+    s = cleanName(s);
+    if (!s) return null;
+    if (s.length > 16) return null;
+    if (!/[\uAC00-\uD7A3A-Za-z]/.test(s)) return null;
+    if (/\s/.test(s) && !/^[가-힣A-Za-z]+\s\d{1,2}$/.test(s) && !/^[A-Za-z]+(?:[ .'-][A-Za-z]+)+$/.test(s)) return null;
+    if (/\d/.test(s) && !/^[가-힣A-Za-z][가-힣A-Za-z\s]*[\/\s]?\d{1,2}$/.test(s)) return null;
+    if (/(공지|투표|운동|경기|풋살|축구|명단|가능한|주세요|합니다|드립니다|해요|합시다|부탁|연락|문의|장소|시간|날짜)/.test(s)) return null;
+    if (/^(하다|해요|함|모두|다들)$/.test(s)) return null;
+    return { name: s, status: status || defStatus || 'in', guest: guest, guestType: guest ? guestType : null, note: note || '' };
+  }
+  function parseRosterText(text) {
+    var results = [];
+    var seen = {};
+    var section = null, sectionGuest = null;
+    function keyOf(s) { return normKey(s); }
+    function addGuestN(base, type, n) {
+      var added = 0, i = 1;
+      while (added < n && i < 200) {
+        var nm = base + i; i++;
+        if (!seen[keyOf(nm)]) {
+          seen[keyOf(nm)] = true;
+          results.push({ name: nm, status: 'in', guest: true, guestType: type, note: '' });
+          added++;
+        }
+      }
+    }
+    var lines = String(text || '').replace(/\r/g, '').split('\n');
+    for (var li = 0; li < lines.length; li++) {
+      var line = lines[li].replace(/[\u200B\uFEFF]/g, '').trim();
+      if (!line) continue;
+      if (/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u.test(line)) continue;
+      if (/^(일시|집결|장소|상대|유니폼|준비물|회비|날짜|시간|문의|연락처|계좌|공지|투표)\s*[:：]/.test(line)) continue;
+
+      // [섹션] ...
+      var bm = line.match(/^\[([^\]]{1,16})\]\s*(.*)$/);
+      if (bm) {
+        var inner = bm[1];
+        var g = /용병|지인|게스트/.test(inner);
+        var stB = g ? 'in' : detectStatusText(inner);
+        if (g || stB) {
+          section = stB;
+          sectionGuest = g ? (/지인|게스트/.test(inner) ? 'friend' : 'mercenary') : null;
+          line = (bm[2] || '').trim();
+          if (!line) continue;
+        } else {
+          if (/^\[.*\]$/.test(line)) continue;
+          line = (bm[2] || '').trim();
+          if (!line) continue;
+        }
+      }
+
+      var stripped = line.replace(/^[\s\-–—•·▪▶▷■□○●◇◆★☆>»]+/, '').replace(/^\d+\s*[.)]\s*/, '').replace(/^\(?\d+\)\s*/, '');
+
+      // "용병 2명" 카운트 라인
+      var gm = stripped.match(/^(용병|지인|게스트)\s*(\d+)\s*(?:명|인|분)\s*(?:추가|모집|확정|참석|출전)?\s*$/);
+      if (gm) {
+        var gtype = (gm[1] === '지인' || gm[1] === '게스트') ? 'friend' : 'mercenary';
+        addGuestN(gtype === 'friend' ? '지인' : '용병', gtype, Math.min(parseInt(gm[2], 10) || 1, 30));
+        continue;
+      }
+
+      var restLine = stripped, headerConsumed = false, inheritedStatus = null, inheritedGuest = null;
+
+      // "용병: A, B" 형태
+      var ghm = stripped.match(/^(용병|지인|게스트)\s*[:：\-–—]\s*(.*)$/);
+      if (ghm) {
+        section = 'in';
+        sectionGuest = (ghm[1] === '지인' || ghm[1] === '게스트') ? 'friend' : 'mercenary';
+        var grest = (ghm[2] || '').trim();
+        if (!grest) continue;
+        restLine = grest; headerConsumed = true; inheritedStatus = 'in'; inheritedGuest = sectionGuest;
+      } else {
+        var hm = stripped.match(/^(참석자?|참가자?|참여자?|불참자?|미정자?|미참여자?|미투표자?|미응답자?)(?![가-힣A-Za-z])\s*(?:\(\s*\d+\s*(?:명|인|분)?\s*\))?\s*(?:(\d+)\s*(?:명|인|분))?\s*(?:[:：\-–—]\s*|\s+|$)(.*)$/);
+        if (hm) {
+          var head = hm[1];
+          var rest = (hm[3] || '').trim();
+          var stH = detectStatusText(head);
+          if (stH) {
+            section = stH; sectionGuest = null;
+            if (!rest) continue;
+            if (/^\(.*\)$/.test(rest)) continue;
+            restLine = rest; headerConsumed = true; inheritedStatus = stH; inheritedGuest = null;
+          }
+        }
+      }
+
+      var tokenSrc = headerConsumed ? restLine : line;
+      var tokens = tokenizeNames(tokenSrc);
+      for (var ti = 0; ti < tokens.length; ti++) {
+        var defSt = inheritedStatus || (sectionGuest ? 'in' : section) || 'in';
+        var defG = inheritedGuest !== null ? inheritedGuest : sectionGuest;
+        var parsed = parseToken(tokens[ti], defSt, defG);
+        if (!parsed) continue;
+        var k = keyOf(parsed.name);
+        if (seen[k]) continue;
+        seen[k] = true;
+        results.push(parsed);
+      }
+    }
+    return results;
+  }
+
+  function openParserSheet() {
+    ui.parserText = ui.parserText || '';
+    ui.lastParsed = null;
+    var html =
+      '<div class="sheet-head">' +
+        '<div><span class="sheet-kicker">스마트 파서</span><h3 class="sheet-title">카톡·밴드 명단 붙여넣기</h3></div>' +
+        '<button type="button" class="icon-btn" data-close>닫기</button>' +
+      '</div>' +
+      '<p class="hint" style="margin-top:8px;">단톡방 투표 명단을 그대로 붙여넣으면 이름과 참석 상태를 자동으로 나눠요. 한 줄에 한 명, 쉼표 구분, “참석: / 미정: / 불참: / 용병:” 섹션 모두 인식해요.</p>' +
+      '<textarea class="parser-area" id="parserArea" placeholder="예)&#10;참석: 홍길동, 김철수, 이영희&#10;미정: 박민수&#10;불참: 최동훈&#10;용병: 용병1">' + esc(ui.parserText) + '</textarea>' +
+      '<div class="parser-actions">' +
+        '<button type="button" class="btn btn-sm" id="parserExample">예시 넣어보기</button>' +
+        '<button type="button" class="btn btn-sm btn-team" id="parserRun">명단 분석</button>' +
+      '</div>' +
+      '<div class="parser-result" id="parserResult"></div>' +
+      '<div class="sheet-foot" id="parserFoot">' +
+        '<button type="button" class="btn" data-close>취소</button>' +
+      '</div>';
+    openSheet(html);
+    var area = $('#parserArea');
+    area.addEventListener('input', function () { ui.parserText = area.value; });
+    $('#parserExample').addEventListener('click', function () {
+      area.value = PARSER_SAMPLE; ui.parserText = PARSER_SAMPLE; runParse();
+    });
+    $('#parserRun').addEventListener('click', function () { ui.parserText = area.value; runParse(); });
+    if (ui.parserText) runParse();
+    else renderParserResult();
+  }
+  function runParse() {
+    ui.lastParsed = parseRosterText(ui.parserText);
+    renderParserResult();
+  }
+  function renderParserResult() {
+    var box = $('#parserResult');
+    var foot = $('#parserFoot');
+    if (!box) return;
+    var list = ui.lastParsed;
+    if (!list || !list.length) {
+      box.innerHTML = '<p class="empty-line" style="margin:0;">' + (ui.parserText.trim() ? '인식된 이름이 없어요. 한 줄에 한 명씩 또는 쉼표로 구분해 다시 붙여넣어 보세요.' : '명단을 붙여넣고 <b>명단 분석</b>을 눌러 주세요.') + '</p>';
+      if (foot) foot.innerHTML = '<button type="button" class="btn" data-close>취소</button>';
+      var cb = $$('[data-close]', foot || document.createElement('div'));
+      cb.forEach(function (b) { b.addEventListener('click', closeSheet); });
+      return;
+    }
+    var counts = { in: 0, maybe: 0, out: 0, none: 0, guest: 0 };
+    list.forEach(function (it) { if (it.guest) counts.guest++; else counts[it.status]++; });
+    var summary = '총 ' + list.length + '명 인식 · 참석 ' + counts.in + ' · 미정 ' + counts.maybe + ' · 불참 ' + counts.out + ' · 미참여 ' + counts.none + (counts.guest ? ' · 용병/지인 ' + counts.guest : '');
+    var chips = list.map(function (it) {
+      var stLabel = it.guest ? '용병' : (STATUS_LABEL[it.status] || '참석');
+      var dotCls = it.guest ? 'guest' : it.status;
+      return '<span class="pchip' + (it.guest ? ' guest' : '') + '"><span class="dot ' + dotCls + '"></span>' + esc(it.name) + ' <small>' + stLabel + '</small></span>';
+    }).join('');
+    box.innerHTML = '<div class="parser-summary">' + summary + '</div><div class="preview-chips">' + chips + '</div>';
+    if (foot) {
+      foot.innerHTML =
+        '<button type="button" class="btn" data-close>취소</button>' +
+        '<button type="button" class="btn" id="parserAppend">명단에 추가</button>' +
+        '<button type="button" class="btn btn-team" id="parserReplace">명단 교체</button>';
+      $$('[data-close]', foot).forEach(function (b) { b.addEventListener('click', closeSheet); });
+      $('#parserAppend').addEventListener('click', function () { applyParsed('append'); });
+      $('#parserReplace').addEventListener('click', function () { applyParsed('replace'); });
+    }
+  }
+  function applyParsed(mode) {
+    var list = ui.lastParsed || [];
+    if (!list.length) return;
+    if (mode === 'replace') {
+      state.players = [];
+      var cfgCount = MODES[state.team.mode].count;
+      for (var q = 1; q <= 4; q++) state.quarters[q].slots = new Array(cfgCount).fill(null);
+    }
+    var existing = {};
+    state.players.forEach(function (p) { existing[normKey(p.name)] = true; });
+    var added = 0;
+    list.forEach(function (it) {
+      var k = normKey(it.name);
+      if (existing[k]) return;
+      existing[k] = true;
+      state.seq++;
+      state.players.push({
+        id: 'p' + state.seq, name: it.name, status: it.status, role: it.note || '', note: '',
+        guest: !!it.guest, guestType: it.guest ? (it.guestType || 'mercenary') : null,
+        gk: /GK|키퍼|골대/i.test(it.note || '')
+      });
+      added++;
+    });
+    persist(); closeSheet(); renderAll();
+    if (ui.view !== 'roster') setView('roster');
+    toast((mode === 'replace' ? '명단을 교체했어요' : '명단에 추가했어요') + ' · ' + added + '명 반영');
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     선수단 렌더
+     ════════════════════════════════════════════════════════════ */
+  function renderRoster() {
+    var counts = { in: 0, maybe: 0, out: 0, none: 0, guest: 0 };
+    state.players.forEach(function (p) { if (p.guest) counts.guest++; else if (counts[p.status] != null) counts[p.status]++; });
+    $('#rosterSummary').textContent = '참석 ' + counts.in + ' · 미정 ' + counts.maybe + ' · 불참 ' + counts.out + ' · 미참여 ' + counts.none + (counts.guest ? ' · 용병/지인 ' + counts.guest : '') + ' (총 ' + state.players.length + '명)';
+    var filters = [['all', '전체', state.players.length], ['in', '참석', counts.in], ['maybe', '미정', counts.maybe], ['out', '불참', counts.out], ['none', '미참여', counts.none], ['guest', '용병·지인', counts.guest]];
+    var chipsEl = $('#filterChips');
+    chipsEl.innerHTML = filters.map(function (f) {
+      return '<button type="button" class="chip' + (ui.rosterFilter === f[0] ? ' active' : '') + '" data-f="' + f[0] + '">' + f[1] + ' <span class="chip-n">' + f[2] + '</span></button>';
+    }).join('');
+    var sEl = $('#rosterSearch');
+    if (document.activeElement !== sEl) sEl.value = ui.rosterSearch;
+    renderRosterGrid();
+  }
+  function renderRosterGrid() {
+    var grid = $('#rosterGrid');
+    var q = ui.rosterSearch.trim().toLowerCase();
+    var list = state.players.filter(function (p) {
+      if (ui.rosterFilter === 'guest') { if (!p.guest) return false; }
+      else if (ui.rosterFilter !== 'all') { if (p.guest || p.status !== ui.rosterFilter) return false; }
+      if (q && p.name.toLowerCase().indexOf(q) < 0 && (p.role || '').toLowerCase().indexOf(q) < 0 && (p.note || '').toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    if (!list.length) {
+      grid.innerHTML = '<p class="empty-line" style="grid-column:1/-1;">' + (state.players.length ? '조건에 맞는 선수가 없어요.' : '아직 선수가 없어요. “명단 붙여넣기”로 한 번에 추가하거나 아래 버튼으로 한 명씩 추가해 주세요.') + '</p>';
+      return;
+    }
+    // 정렬: 출전 쿼터 많은 순 → 상태 → 이름
+    var rankMap = { in: 0, maybe: 1, out: 2, none: 3, guest: 0 };
+    list = list.slice().sort(function (a, b) {
+      var ra = a.guest ? 0 : rankMap[a.status], rb = b.guest ? 0 : rankMap[b.status];
+      return ra - rb || playedCount(b.id) - playedCount(a.id) || String(a.name).localeCompare(String(b.name), 'ko');
+    });
+    grid.innerHTML = list.map(function (p) {
+      var played = playedCount(p.id);
+      var pips = '';
+      for (var i = 1; i <= state.team.quarters; i++) pips += '<span class="pip' + (inQuarter(p.id, i) ? ' on' : '') + '"></span>';
+      var sub = p.role || (p.guest ? (p.guestType === 'friend' ? '지인' : '용병') : (STATUS_LABEL[p.status] || '참석'));
+      if (p.guest && p.role) sub = p.role;
+      return '<button type="button" class="pcard" data-pid="' + esc(p.id) + '">' +
+        '<span class="pcard-top"><span class="dot ' + statusDotClass(p) + '"></span><span class="pcard-name">' + esc(p.name) + '</span>' +
+        '<span class="count-badge' + (played > 0 ? ' has' : '') + '">' + played + 'Q</span></span>' +
+        '<span class="pcard-sub">' + esc(sub) + '</span>' +
+        '<span class="pcard-pips">' + pips + '</span>' +
+        '</button>';
+    }).join('');
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     설정 렌더 · 변경
+     ════════════════════════════════════════════════════════════ */
+  function renderSettings() {
+    var t = state.team;
+    var nameEl = $('#setName'); if (document.activeElement !== nameEl) nameEl.value = t.name;
+    var matchEl = $('#setMatch'); if (document.activeElement !== matchEl) matchEl.value = t.match || '';
+    var colorEl = $('#setColor');
+    if (/^#[0-9a-fA-F]{6}$/.test(t.color)) { if (document.activeElement !== colorEl) colorEl.value = t.color; }
+    $('#colorHex').textContent = String(t.color).toUpperCase();
+    $$('#swatches .swatch').forEach(function (sw) { sw.classList.toggle('active', sw.dataset.color.toUpperCase() === String(t.color).toUpperCase()); });
+    $('#setMode').innerHTML = ['11', '5', '6'].map(function (k) {
+      return '<button type="button" class="seg-btn' + (t.mode === k ? ' active' : '') + '" data-mode="' + k + '">' + MODES[k].label + '</button>';
+    }).join('');
+    $('#setQuarters').innerHTML = [2, 3, 4].map(function (n) {
+      return '<button type="button" class="seg-btn' + (t.quarters === n ? ' active' : '') + '" data-qn="' + n + '">' + n + '쿼터</button>';
+    }).join('');
+    var ss = $('#saveStatus');
+    if (ss && !lastSavedText) ss.textContent = '자동 저장됨';
+  }
+  function setTeamColor(hex) {
+    if (!/^#[0-9a-fA-F]{6}$/.test(hex || '')) return;
+    state.team.color = hex.toUpperCase();
+    persist(); applyTheme(); renderHeader();
+    $$('#swatches .swatch').forEach(function (sw) { sw.classList.toggle('active', sw.dataset.color.toUpperCase() === state.team.color); });
+    var ci = $('#setColor');
+    if (document.activeElement !== ci) ci.value = state.team.color;
+    $('#colorHex').textContent = state.team.color;
+  }
+  function applyMode(m) {
+    state.team.mode = m;
+    for (var q = 1; q <= 4; q++) state.quarters[q] = blankQuarter(m);
+    ui.selectedSlot = null;
+    persist(); renderAll();
+    toast(MODES[m].label + '(으)로 바꿨어요');
+  }
+  function requestModeChange(m) {
+    if (!MODES[m] || m === state.team.mode) return;
+    var anyFilled = false;
+    for (var q = 1; q <= 4; q++) if (state.quarters[q] && state.quarters[q].slots.some(Boolean)) anyFilled = true;
+    if (!anyFilled) { applyMode(m); return; }
+    confirmDialog({
+      title: '경기 방식을 바꿀까요?',
+      desc: MODES[m].label + '로 바꾸면 지금까지 짠 쿼터 배치가 모두 초기화돼요. 선수단과 팀 설정은 그대로 남아요.',
+      okText: '초기화하고 변경', danger: true
+    }).then(function (ok) { if (ok) applyMode(m); });
+  }
+  function setQuarterCount(n) {
+    n = clamp(n, 2, 4);
+    if (n === state.team.quarters) return;
+    state.team.quarters = n;
+    if (ui.quarter > n) ui.quarter = n;
+    for (var q = 1; q <= 4; q++) ensureQuarter(q);
+    persist(); renderAll();
+    toast(n + '쿼터로 설정했어요');
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     샘플 · 초기화 · JSON
+     ════════════════════════════════════════════════════════════ */
+  function buildSampleState() {
+    var s = defaultState();
+    s.team = { name: SAMPLE.team.name, color: SAMPLE.team.color, mode: SAMPLE.team.mode, quarters: SAMPLE.team.quarters, match: SAMPLE.team.match };
+    s.quarters = { 1: blankQuarter('11'), 2: blankQuarter('11'), 3: blankQuarter('11'), 4: blankQuarter('11') };
+    function add(name, status, extra) {
+      s.seq++;
+      s.players.push(Object.assign({
+        id: 'p' + s.seq, name: name, status: status,
+        role: SAMPLE.roles[name] || '', note: '',
+        guest: false, guestType: null, gk: name === '윤성호 80'
+      }, extra || {}));
+    }
+    SAMPLE.in.forEach(function (n) { add(n, 'in'); });
+    SAMPLE.maybe.forEach(function (n) { add(n, 'maybe'); });
+    SAMPLE.out.forEach(function (n) { add(n, 'out'); });
+    SAMPLE.none.forEach(function (n) { add(n, 'none'); });
+    SAMPLE.guests.forEach(function (g) { add(g.name, 'in', { guest: true, guestType: g.type, role: g.role }); });
+    autoFillQuarter(1, s);
+    autoFillQuarter(2, s);
+    return s;
+  }
+  function loadSample() {
+    var apply = function () {
+      state = buildSampleState();
+      ui.quarter = 1; ui.selectedSlot = null; ui.pickerSlot = null;
+      ui.rosterFilter = 'all'; ui.rosterSearch = '';
+      try { sessionStorage.setItem(QUARTER_KEY, '1'); } catch (e) {}
+      persist(); renderAll(); setView('board');
+      toast('청룡FC 샘플을 불러왔어요 · 1·2Q 자동 배치 완료');
+    };
+    if (state.players.length) {
+      confirmDialog({
+        title: '청룡FC 샘플을 불러올까요?',
+        desc: '지금 있는 선수단과 쿼터 배치가 청룡FC 샘플(43명 + 용병 2명)로 바뀌어요.',
+        okText: '샘플 불러오기', danger: true
+      }).then(function (ok) { if (ok) apply(); });
+    } else {
+      apply();
+    }
+  }
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  }
+  function exportJson() {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, safeFileName(state.team.name) + '-tactics-backup-' + dateStamp() + '.json');
+    toast('JSON 백업 파일을 저장했어요');
+  }
+  function importJsonFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var d;
+      try { d = JSON.parse(String(reader.result)); } catch (e) { toast('JSON 파일을 읽을 수 없어요'); return; }
+      if (!d || typeof d !== 'object' || !d.team) { toast('백업 파일 형식이 아니에요'); return; }
+      confirmDialog({ title: '백업을 불러올까요?', desc: '지금 설정과 라인업을 백업 파일 내용으로 바꿔요.', okText: '불러오기' }).then(function (ok) {
+        if (!ok) return;
+        state = sanitizeState(d);
+        for (var q = 1; q <= 4; q++) ensureQuarter(q);
+        ui.quarter = 1; ui.selectedSlot = null;
+        persist(); renderAll(); setView('board');
+        toast('백업을 불러왔어요');
+      });
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     공유 — 텍스트 라인업 · PNG 캔버스
+     ════════════════════════════════════════════════════════════ */
+  function buildLineupText() {
+    var t = state.team;
+    var cfg = MODES[t.mode];
+    var lines = [];
+    lines.push('⚽ ' + ((t.name || '').trim() || '우리팀') + ' 라인업 · ' + t.quarters + '쿼터 ' + cfg.short);
+    if ((t.match || '').trim()) lines.push('🏟 ' + t.match.trim());
+    lines.push('');
+    for (var q = 1; q <= t.quarters; q++) {
+      var qd = state.quarters[q];
+      var fmDef = cfg.formations[qd.formation] || cfg.formations[cfg.def];
+      lines.push('【' + q + 'Q · ' + qd.formation + '】');
+      var rows = [[], [], [], []];
+      fmDef.forEach(function (s, idx) {
+        var pid = qd.slots[idx];
+        if (!pid) return;
+        var p = playerById(pid);
+        if (!p) return;
+        var band = s.y >= 80 ? 3 : (s.y >= 58 ? 2 : (s.y >= 36 ? 1 : 0));
+        rows[band].push(s.pos + ' ' + shortName(p.name));
+      });
+      rows.forEach(function (r) { if (r.length) lines.push(r.join(' · ')); });
+      var starters = {};
+      qd.slots.forEach(function (id) { if (id) starters[id] = true; });
+      var bench = state.players.filter(function (p) {
+        return (p.status === 'in' || p.status === 'maybe' || p.guest) && !starters[p.id];
+      }).map(benchLabel);
+      if (bench.length) lines.push('교체 대기: ' + bench.join(', '));
+      var memo = (qd.memo || '').trim();
+      if (memo) lines.push('메모: ' + memo.split('\n')[0]);
+      lines.push('');
+    }
+    var played = state.players.map(function (p) { return { p: p, n: playedCount(p.id) }; })
+      .filter(function (x) { return x.n > 0; })
+      .sort(function (a, b) { return b.n - a.n || String(a.p.name).localeCompare(String(b.p.name), 'ko'); });
+    if (played.length) {
+      lines.push('출전 쿼터: ' + played.map(function (x) { return shortName(x.p.name) + ' ' + x.n + 'Q'; }).join(' · '));
+    }
+    return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      var ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function openShareSheet() {
+    var text = buildLineupText();
+    var q = ui.quarter;
+    var html =
+      '<div class="sheet-head">' +
+        '<div><span class="sheet-kicker">공유</span><h3 class="sheet-title">' + esc((state.team.name || '우리팀').trim()) + ' 라인업 공유</h3></div>' +
+        '<button type="button" class="icon-btn" data-close>닫기</button>' +
+      '</div>' +
+      '<div class="share-actions">' +
+        '<button type="button" class="btn btn-team" id="sharePngCurrent">현재 ' + q + 'Q 전술판 PNG 저장</button>' +
+        '<button type="button" class="btn" id="sharePngAll">전체 ' + state.team.quarters + '쿼터 한 장 PNG 저장</button>' +
+        '<button type="button" class="btn" id="shareCopyText">카톡·밴드용 텍스트 라인업 복사</button>' +
+      '</div>' +
+      '<p class="hint">텍스트를 복사해 단톡방에 붙여넣거나, PNG 이미지를 저장해 사진으로 보내 보세요.</p>' +
+      '<textarea class="share-text" id="shareText" readonly>' + esc(text) + '</textarea>';
+    openSheet(html);
+    $('#sharePngCurrent').addEventListener('click', function () { exportPNG('current'); });
+    $('#sharePngAll').addEventListener('click', function () { exportPNG('all'); });
+    $('#shareCopyText').addEventListener('click', function () {
+      copyTextToClipboard(text).then(function (ok) {
+        if (ok) toast('텍스트 라인업을 복사했어요 · 단톡방에 붙여넣기');
+        else {
+          var ta = $('#shareText'); if (ta) { ta.focus(); ta.select(); }
+          toast('자동 복사가 막혔어요 · 선택된 텍스트를 길게 눌러 복사해 주세요');
+        }
+      });
+    });
+  }
+
+  /* ── 캔버스 드로잉 ── */
+  function rr(ctx, x, y, w, h, r) {
+    var rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+  function txt(ctx, s, x, y, o) {
+    o = o || {};
+    ctx.font = (o.weight || 600) + ' ' + (o.size || 24) + 'px ' + (o.font || FONT);
+    ctx.fillStyle = o.color || '#FFFFFF';
+    ctx.textAlign = o.align || 'left';
+    ctx.textBaseline = o.base || 'alphabetic';
+    ctx.fillText(s, x, y);
+  }
+  function fitCanvas(ctx, text, maxW, size, weight, font) {
+    ctx.font = weight + ' ' + size + 'px ' + font;
+    var t = String(text == null ? '' : text);
+    if (ctx.measureText(t).width <= maxW) return t;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t + '…';
+  }
+  function wrapCanvas(ctx, text, maxW) {
+    var out = [];
+    String(text == null ? '' : text).split('\n').forEach(function (para) {
+      if (!para) { out.push(''); return; }
+      var words = para.split(' ');
+      var line = '';
+      words.forEach(function (word) {
+        var candidate = line ? line + ' ' + word : word;
+        if (ctx.measureText(candidate).width <= maxW) { line = candidate; return; }
+        if (line) { out.push(line); line = ''; }
+        if (ctx.measureText(word).width <= maxW) { line = word; return; }
+        var chunk = '';
+        Array.from(word).forEach(function (ch) {
+          if (chunk && ctx.measureText(chunk + ch).width > maxW) { out.push(chunk); chunk = ch; }
+          else chunk += ch;
+        });
+        line = chunk;
+      });
+      if (line) out.push(line);
+    });
+    return out;
+  }
+  function benchLabel(p) {
+    var n = shortName(p.name);
+    if (!p.guest) return n;
+    if (/용병|지인/.test(n)) return n;
+    return n + '(용병)';
+  }
+  function seg2(ctx, x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+
+  function drawPitchCanvas(ctx, x, y, w, h, mode) {
+    ctx.save();
+    rr(ctx, x, y, w, h, Math.min(w, h) * 0.035);
+    ctx.clip();
+    var bands = 10;
+    for (var i = 0; i < bands; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#13492C' : '#0F3D25';
+      ctx.fillRect(x, y + (h / bands) * i, w, h / bands + 1);
+    }
+    var gr = ctx.createRadialGradient(x + w / 2, y + h * 0.16, w * 0.05, x + w / 2, y + h * 0.55, h * 0.88);
+    gr.addColorStop(0, 'rgba(255,255,255,0.12)');
+    gr.addColorStop(0.55, 'rgba(255,255,255,0.02)');
+    gr.addColorStop(1, 'rgba(0,0,0,0.26)');
+    ctx.fillStyle = gr; ctx.fillRect(x, y, w, h);
+
+    var vbW = 300, vbH = mode === '11' ? 400 : 375;
+    var sx = w / vbW, sy = h / vbH;
+    function X(v) { return x + v * sx; }
+    function Y(v) { return y + v * sy; }
+    var lw = Math.max(1.6, w / vbW * 1.6);
+    ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,255,255,0.56)';
+    ctx.fillStyle = 'rgba(255,255,255,0.66)';
+    if (mode === '11') {
+      ctx.strokeRect(X(9), Y(9), 282 * sx, 382 * sy);
+      seg2(ctx, X(9), Y(200), X(291), Y(200));
+      ctx.beginPath(); ctx.arc(X(150), Y(200), 42 * sx, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeRect(X(80), Y(9), 140 * sx, 60 * sy);
+      ctx.strokeRect(X(116), Y(9), 68 * sx, 24 * sy);
+      ctx.strokeRect(X(128), Y(1), 44 * sx, 8 * sy);
+      ctx.beginPath(); ctx.arc(X(150), Y(52), 38 * sx, Math.PI * 26.6 / 180, Math.PI * 153.4 / 180); ctx.stroke();
+      ctx.strokeRect(X(80), Y(331), 140 * sx, 60 * sy);
+      ctx.strokeRect(X(116), Y(367), 68 * sx, 24 * sy);
+      ctx.strokeRect(X(128), Y(391), 44 * sx, 8 * sy);
+      ctx.beginPath(); ctx.arc(X(150), Y(348), 38 * sx, Math.PI * 206.6 / 180, Math.PI * 333.4 / 180); ctx.stroke();
+      [[150, 200], [150, 52], [150, 348]].forEach(function (pt) {
+        ctx.beginPath(); ctx.arc(X(pt[0]), Y(pt[1]), 3 * sx, 0, Math.PI * 2); ctx.fill();
+      });
+    } else {
+      ctx.strokeRect(X(10), Y(8), 280 * sx, 359 * sy);
+      seg2(ctx, X(10), Y(187.5), X(290), Y(187.5));
+      ctx.beginPath(); ctx.arc(X(150), Y(187.5), 38 * sx, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(X(150), Y(8), 62 * sx, 0, Math.PI, false); ctx.stroke();
+      ctx.beginPath(); ctx.arc(X(150), Y(367), 62 * sx, Math.PI, Math.PI * 2, false); ctx.stroke();
+      ctx.strokeRect(X(133), Y(0), 34 * sx, 8 * sy);
+      ctx.strokeRect(X(133), Y(367), 34 * sx, 8 * sy);
+      [[150, 187.5], [150, 48], [150, 327]].forEach(function (pt) {
+        ctx.beginPath(); ctx.arc(X(pt[0]), Y(pt[1]), 3 * sx, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    ctx.restore();
+    ctx.save();
+    rr(ctx, x, y, w, h, Math.min(w, h) * 0.035);
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTokenCanvas(ctx, cx, cy, r, pos, p, mini) {
+    var team = state.team.color;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    if (!p) {
+      ctx.fillStyle = 'rgba(4,10,8,0.55)'; ctx.fill();
+      ctx.setLineDash([6, 5]); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.stroke();
+      ctx.setLineDash([]);
+    } else {
+      var grad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+      if (pos === 'GK') { grad.addColorStop(0, '#38BDF8'); grad.addColorStop(1, '#0369A1'); }
+      else if (p.guest) { grad.addColorStop(0, '#FCD34D'); grad.addColorStop(1, '#D97706'); }
+      else {
+        var c = hexToRgb(team);
+        grad.addColorStop(0, 'rgb(' + Math.min(255, c.r + 55) + ',' + Math.min(255, c.g + 55) + ',' + Math.min(255, c.b + 55) + ')');
+        grad.addColorStop(1, 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',0.84)');
+      }
+      ctx.fillStyle = grad; ctx.fill();
+      ctx.lineWidth = mini ? 2.5 : 4; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.stroke();
+    }
+    ctx.font = '800 ' + Math.round(r * 0.64) + 'px ' + COND;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = !p ? 'rgba(255,255,255,0.82)' : (pos === 'GK' ? '#FFFFFF' : (p.guest ? '#201400' : inkFor(hexToRgb(team))));
+    ctx.fillText(pos, cx, cy + 1);
+    if (!p) { ctx.restore(); return; }
+    var name = shortName(p.name);
+    var played = playedCount(p.id);
+    var nameSize = mini ? 16 : 23;
+    var tagH = mini ? 26 : 42;
+    var pad = mini ? 8 : 17;
+    ctx.font = '800 ' + nameSize + 'px ' + FONT;
+    var nw = ctx.measureText(name).width;
+    ctx.font = '800 ' + (mini ? 16 : 18) + 'px ' + COND;
+    var cw = mini ? 0 : ctx.measureText(played + 'Q').width;
+    var gap = mini ? 0 : 8;
+    var tagW = Math.min(Math.max(nw + cw + gap + pad * 2, mini ? 40 : 86), mini ? 160 : 230);
+    var tx = cx - tagW / 2, ty = cy + r + (mini ? 5 : 10);
+    rr(ctx, tx, ty, tagW, tagH, mini ? 7 : 10);
+    ctx.fillStyle = 'rgba(4,9,8,0.88)'; ctx.fill();
+    ctx.lineWidth = mini ? 1 : 1.5;
+    ctx.strokeStyle = p.guest ? 'rgba(251,191,36,0.62)' : 'rgba(255,255,255,0.22)';
+    ctx.stroke();
+    if (mini) {
+      ctx.font = '800 ' + nameSize + 'px ' + FONT; ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(fitCanvas(ctx, name, tagW - 12, nameSize, 800, FONT), cx, ty + tagH / 2 + 1);
+    } else {
+      var shownName = nw > tagW - pad * 2 - cw - gap ? fitCanvas(ctx, name, tagW - pad * 2 - cw - gap, nameSize, 800, FONT) : name;
+      ctx.font = '800 ' + nameSize + 'px ' + FONT;
+      var nw2 = ctx.measureText(shownName).width;
+      var total = nw2 + gap + cw;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.font = '800 ' + nameSize + 'px ' + FONT; ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(shownName, cx - total / 2, ty + tagH / 2 + 1);
+      ctx.font = '800 18px ' + COND; ctx.fillStyle = '#FDE68A';
+      ctx.fillText(played + 'Q', cx - total / 2 + nw2 + gap, ty + tagH / 2 + 1);
+    }
+    ctx.restore();
+  }
+
+  function drawHeaderCanvas(ctx, kind) {
+    var team = state.team;
+    var cfg = MODES[team.mode];
+    var name = (team.name || '우리팀').trim() || '우리팀';
+    var c = hexToRgb(team.color);
+    var cg = ctx.createLinearGradient(56, 52, 134, 132);
+    cg.addColorStop(0, 'rgb(' + Math.min(255, c.r + 60) + ',' + Math.min(255, c.g + 60) + ',' + Math.min(255, c.b + 60) + ')');
+    cg.addColorStop(1, 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',0.8)');
+    rr(ctx, 56, 52, 78, 82, 20); ctx.fillStyle = cg; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.stroke();
+    txt(ctx, crestText(name), 95, 96, { size: 28, weight: 900, color: inkFor(c), font: FONT, align: 'center', base: 'middle' });
+
+    txt(ctx, fitCanvas(ctx, name, 600, 44, 900, FONT), 158, 96, { size: 44, weight: 900, color: '#FFFFFF', font: FONT });
+    var match = (team.match || '').trim() || (cfg.label + ' · ' + team.quarters + '쿼터 · 선수 ' + state.players.length + '명');
+    txt(ctx, fitCanvas(ctx, match, 620, 22, 500, FONT), 158, 136, { size: 22, weight: 500, color: '#9FB1C5', font: FONT });
+
+    if (kind === 'all') {
+      txt(ctx, '전체 쿼터', 1024, 98, { size: 40, weight: 900, color: '#FFFFFF', font: FONT, align: 'right' });
+      txt(ctx, team.quarters + '쿼터 로테이션', 1024, 136, { size: 22, weight: 600, color: '#9FB1C5', font: FONT, align: 'right' });
+    } else {
+      var q = ui.quarter;
+      var qd = state.quarters[q];
+      txt(ctx, q + 'Q', 1024, 104, { size: 62, weight: 800, color: lighten(team.color, 80), font: COND, align: 'right' });
+      txt(ctx, qd.formation, 1024, 138, { size: 25, weight: 700, color: '#C5D2E0', font: COND, align: 'right' });
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 1.5;
+    seg2(ctx, 56, 166, 1024, 166);
+  }
+
+  function drawFooterCanvas(ctx) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1.5;
+    seg2(ctx, 56, 1858, 1024, 1858);
+    txt(ctx, 'Universal Tactics Board · ' + ((state.team.name || '우리팀').trim()), 56, 1890, { size: 18, weight: 700, color: '#667A90', font: FONT });
+    var d = new Date();
+    function p(n) { return String(n).padStart(2, '0'); }
+    txt(ctx, d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()), 1024, 1890, { size: 18, weight: 700, color: '#667A90', font: FONT, align: 'right' });
+    ctx.restore();
+  }
+
+  function drawSingleExport(ctx) {
+    var cfg = MODES[state.team.mode];
+    var q = ui.quarter;
+    var qd = state.quarters[q];
+    var fmDef = cfg.formations[qd.formation] || cfg.formations[cfg.def];
+    var pw = 820;
+    var ph = Math.round(pw * (state.team.mode === '11' ? 4 / 3 : 375 / 300));
+    var px = (1080 - pw) / 2;
+    var py = 196;
+    drawPitchCanvas(ctx, px, py, pw, ph, state.team.mode);
+    fmDef.forEach(function (s, idx) {
+      var pid = qd.slots[idx];
+      var p = pid ? playerById(pid) : null;
+      drawTokenCanvas(ctx, px + s.x / 100 * pw, py + s.y / 100 * ph, state.team.mode === '11' ? 34 : 36, s.pos, p, false);
+    });
+    var left = 64, maxW = 1016 - 64;
+    var y = py + ph + 56;
+    var starters = {};
+    qd.slots.forEach(function (id) { if (id) starters[id] = true; });
+    var bench = state.players.filter(function (p) { return (p.status === 'in' || p.status === 'maybe' || p.guest) && !starters[p.id]; });
+
+    txt(ctx, '교체 대기', left, y, { size: 22, weight: 800, color: '#8EA2B8', font: FONT });
+    y += 36;
+    ctx.font = '600 24px ' + FONT; ctx.fillStyle = '#E7EDF4'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    var benchText = bench.length ? bench.map(benchLabel).join('  ·  ') : '없음';
+    var bLines = wrapCanvas(ctx, benchText, maxW).slice(0, 3);
+    bLines.forEach(function (l) { ctx.fillText(l, left, y); y += 34; });
+    y += 12;
+
+    txt(ctx, '출전 쿼터', left, y, { size: 22, weight: 800, color: '#8EA2B8', font: FONT });
+    y += 36;
+    var playedList = state.players.map(function (p) { return { p: p, n: playedCount(p.id) }; })
+      .filter(function (x) { return x.n > 0; })
+      .sort(function (a, b) { return b.n - a.n || String(a.p.name).localeCompare(String(b.p.name), 'ko'); });
+    ctx.font = '600 22px ' + FONT; ctx.fillStyle = '#DCE5EE'; ctx.textAlign = 'left';
+    var playedText = playedList.length ? playedList.map(function (x) { return shortName(x.p.name) + ' ' + x.n + 'Q'; }).join('  ·  ') : '아직 배치된 선수가 없어요';
+    var pLines = wrapCanvas(ctx, playedText, maxW).slice(0, 3);
+    pLines.forEach(function (l) { ctx.fillText(l, left, y); y += 32; });
+    y += 12;
+
+    var memo = (qd.memo || '').trim();
+    if (memo && y < 1740) {
+      txt(ctx, '감독 메모', left, y, { size: 22, weight: 800, color: '#8EA2B8', font: FONT });
+      y += 36;
+      ctx.font = '500 22px ' + FONT; ctx.fillStyle = '#C6D2DF';
+      var maxLines = Math.max(1, Math.floor((1834 - y) / 32));
+      wrapCanvas(ctx, memo, maxW).slice(0, Math.min(3, maxLines)).forEach(function (l) { ctx.fillText(l, left, y); y += 32; });
+    }
+    drawFooterCanvas(ctx);
+  }
+
+  function drawAllExport(ctx) {
+    var cfg = MODES[state.team.mode];
+    var cellW = 488, gap = 28, left0 = (1080 - (cellW * 2 + gap)) / 2;
+    var top0 = 196;
+    var ph = Math.round(cellW * (state.team.mode === '11' ? 4 / 3 : 375 / 300));
+    var labelH = 44, rowGap = 28;
+    var n = state.team.quarters;
+    for (var q = 1; q <= n; q++) {
+      var col = (q - 1) % 2, row = Math.floor((q - 1) / 2);
+      var cx = left0 + col * (cellW + gap);
+      var cy = top0 + row * (labelH + ph + rowGap);
+      txt(ctx, q + 'Q', cx + 2, cy + 32, { size: 34, weight: 800, color: '#FFFFFF', font: COND });
+      txt(ctx, state.quarters[q].formation, cx + 64, cy + 31, { size: 23, weight: 700, color: '#9FB1C6', font: COND });
+      var filled = state.quarters[q].slots.filter(Boolean).length;
+      txt(ctx, filled + '/' + cfg.count, cx + cellW - 2, cy + 31, { size: 22, weight: 700, color: '#9FB1C6', font: COND, align: 'right' });
+      var py = cy + labelH;
+      drawPitchCanvas(ctx, cx, py, cellW, ph, state.team.mode);
+      var fmDef = cfg.formations[state.quarters[q].formation] || cfg.formations[cfg.def];
+      fmDef.forEach(function (s, idx) {
+        var pid = state.quarters[q].slots[idx];
+        var p = pid ? playerById(pid) : null;
+        drawTokenCanvas(ctx, cx + s.x / 100 * cellW, py + s.y / 100 * ph, 21, s.pos, p, true);
+      });
+    }
+    var totalH = Math.ceil(n / 2) * (labelH + ph + rowGap);
+    var sy = top0 + totalH + 6;
+    txt(ctx, '쿼터 출전 현황', 64, sy, { size: 22, weight: 800, color: '#8EA2B8', font: FONT });
+    sy += 34;
+    var playedList = state.players.map(function (p) { return { p: p, n: playedCount(p.id) }; })
+      .filter(function (x) { return x.n > 0; })
+      .sort(function (a, b) { return b.n - a.n || String(a.p.name).localeCompare(String(b.p.name), 'ko'); });
+    ctx.font = '700 24px ' + FONT; ctx.fillStyle = '#E4ECF4'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    var line = playedList.length ? playedList.map(function (x) { return shortName(x.p.name) + ' ' + x.n + 'Q'; }).join('   ·   ') : '아직 배치된 선수가 없어요';
+    var maxLines = Math.max(1, Math.floor((1836 - sy) / 34));
+    wrapCanvas(ctx, line, 1016 - 64).slice(0, maxLines).forEach(function (l) { ctx.fillText(l, 64, sy); sy += 34; });
+    drawFooterCanvas(ctx);
+  }
+
+  function renderExportCanvas(kind) {
+    var canvas = document.createElement('canvas');
+    canvas.width = 1080; canvas.height = 1920;
+    var ctx = canvas.getContext('2d');
+    var bg = ctx.createLinearGradient(0, 0, 0, 1920);
+    bg.addColorStop(0, '#0A1322'); bg.addColorStop(0.55, '#070C15'); bg.addColorStop(1, '#05080E');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1920);
+    var glow = ctx.createRadialGradient(540, 30, 20, 540, 30, 900);
+    glow.addColorStop(0, rgbaStr(state.team.color, 0.34));
+    glow.addColorStop(0.55, rgbaStr(state.team.color, 0.06));
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, 1080, 700);
+    drawHeaderCanvas(ctx, kind);
+    if (kind === 'all') drawAllExport(ctx); else drawSingleExport(ctx);
+    return canvas;
+  }
+
+  function exportPNG(kind) {
+    var canvas = renderExportCanvas(kind);
+    var name = safeFileName(state.team.name) + '-' + (kind === 'all' ? 'all-quarters' : (ui.quarter + 'Q')) + '-' + dateStamp() + '.png';
+    var save = function (url, revoke) {
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      if (revoke) setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    };
+    if (canvas.toBlob) {
+      canvas.toBlob(function (blob) {
+        if (blob) save(URL.createObjectURL(blob), true);
+        else save(canvas.toDataURL('image/png'), false);
+        toast(kind === 'all' ? '전체 쿼터 PNG를 저장했어요' : ui.quarter + 'Q PNG를 저장했어요');
+      }, 'image/png');
+    } else {
+      save(canvas.toDataURL('image/png'), false);
+      toast('PNG를 저장했어요');
+    }
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     드래그 & 드롭 (탭·마우스 공용 포인터 이벤트)
+     ════════════════════════════════════════════════════════════ */
+  var drag = null;
+  var suppressClick = false;
+
+  function startDrag(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var slotEl = e.target.closest ? e.target.closest('.slot') : null;
+    var rowEl = e.target.closest ? e.target.closest('.track-row') : null;
+    var source = null, label = '', btn = null;
+    if (slotEl && slotEl.dataset.filled === '1') {
+      source = { kind: 'slot', idx: parseInt(slotEl.dataset.slot, 10) };
+      var pid = state.quarters[ui.quarter].slots[source.idx];
+      var p = pid ? playerById(pid) : null;
+      label = p ? shortName(p.name) : posAt(ui.quarter, source.idx);
+      btn = slotEl;
+    } else if (rowEl && rowEl.dataset.pid) {
+      source = { kind: 'player', pid: rowEl.dataset.pid };
+      var pp = playerById(source.pid);
+      label = pp ? shortName(pp.name) : '';
+      btn = rowEl;
+    }
+    if (!source) return;
+    drag = { source: source, label: label, startX: e.clientX, startY: e.clientY, pointerId: e.pointerId, moved: false, ghost: null, target: null, el: btn };
+    try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function onPointerMove(e) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+    if (!drag.moved) {
+      if (Math.sqrt(dx * dx + dy * dy) < 10) return;
+      drag.moved = true;
+      var ghost = document.createElement('div');
+      ghost.className = 'drag-ghost';
+      ghost.textContent = drag.label;
+      ghost.style.left = e.clientX + 'px';
+      ghost.style.top = e.clientY + 'px';
+      document.body.appendChild(ghost);
+      drag.ghost = ghost;
+      if (drag.source.kind === 'slot' && drag.el) drag.el.classList.add('dragging');
+    }
+    e.preventDefault();
+    drag.ghost.style.left = e.clientX + 'px';
+    drag.ghost.style.top = e.clientY + 'px';
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    var slotEl = el && el.closest ? el.closest('.slot') : null;
+    var idx = slotEl ? parseInt(slotEl.dataset.slot, 10) : null;
+    if (drag.target !== idx) {
+      if (drag.target != null) {
+        var prev = document.querySelector('.slot[data-slot="' + drag.target + '"]');
+        if (prev) prev.classList.remove('drop');
+      }
+      drag.target = idx;
+      if (idx != null) slotEl.classList.add('drop');
+    }
+  }
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    var d = drag; drag = null;
+    if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+    if (d.el && d.el.classList) d.el.classList.remove('dragging');
+    $$('.slot.drop').forEach(function (el) { el.classList.remove('drop'); });
+    if (!d.moved) return;
+    suppressClick = true;
+    setTimeout(function () { suppressClick = false; }, 320);
+    if (d.target == null) return;
+    if (d.source.kind === 'slot') {
+      if (d.source.idx === d.target) return;
+      var a = d.source.idx, b = d.target;
+      var qd = state.quarters[ui.quarter];
+      var pidA = qd.slots[a], pidB = qd.slots[b];
+      qd.slots[a] = pidB; qd.slots[b] = pidA;
+      ui.selectedSlot = null;
+      persist(); renderBoard();
+      var na = pidA ? shortName(playerById(pidA).name) : '';
+      var nb = pidB ? shortName(playerById(pidB).name) : '';
+      if (na && nb) toast(na + ' ↔ ' + nb + ' 자리를 바꿨어요');
+      else if (na) toast(na + ' → ' + posAt(ui.quarter, b) + ' 이동');
+    } else if (d.source.kind === 'player') {
+      assignToSlot(d.source.pid, d.target, true);
+    }
+  }
+  function cancelDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.pointerId)) return;
+    var d = drag; drag = null;
+    if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+    if (d.el && d.el.classList) d.el.classList.remove('dragging');
+    $$('.slot.drop').forEach(function (el) { el.classList.remove('drop'); });
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     초기화 · 이벤트 바인딩
+     ════════════════════════════════════════════════════════════ */
+  function buildSwatches() {
+    var box = $('#swatches');
+    box.innerHTML = PRESET_COLORS.map(function (c) {
+      return '<button type="button" class="swatch" data-color="' + c[0] + '" title="' + c[1] + '" aria-label="' + c[1] + '"></button>';
+    }).join('');
+    $$('.swatch', box).forEach(function (sw) { sw.style.background = sw.dataset.color; });
+    box.addEventListener('click', function (e) {
+      var sw = e.target.closest('.swatch'); if (!sw) return;
+      setTeamColor(sw.dataset.color);
+    });
+  }
+
+  function bindEvents() {
+    // view tabs
+    $('#viewTabs').addEventListener('click', function (e) {
+      var b = e.target.closest('.viewtab'); if (!b) return;
+      setView(b.dataset.view);
+      window.scrollTo(0, 0);
+    });
+    $('#shareBtn').addEventListener('click', openShareSheet);
+    $('#quickSettingsBtn').addEventListener('click', function () { setView('settings'); window.scrollTo(0, 0); });
+
+    // empty hero
+    $$('[data-empty-act]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var a = b.dataset.emptyAct;
+        if (a === 'sample') loadSample();
+        else if (a === 'paste') openParserSheet();
+        else if (a === 'settings') setView('settings');
+      });
+    });
+
+    // board tools
+    $('#autoFillBtn').addEventListener('click', onAutoFill);
+    $('#copyPrevBtn').addEventListener('click', onCopyPrev);
+    $('#clearQBtn').addEventListener('click', onClearQ);
+    $('#memoBox').addEventListener('input', function (e) {
+      state.quarters[ui.quarter].memo = e.target.value;
+      persist();
+    });
+
+    // slots (click & drag)
+    var slotsEl = $('#slots');
+    slotsEl.addEventListener('pointerdown', startDrag);
+    slotsEl.addEventListener('click', function (e) {
+      if (suppressClick) return;
+      var b = e.target.closest('.slot'); if (!b) return;
+      onSlotClick(parseInt(b.dataset.slot, 10));
+    });
+    $('#pitch').addEventListener('click', function (e) {
+      if (suppressClick) return;
+      if (e.target.closest('.slot') || e.target.closest('.empty-hero')) return;
+      if (ui.selectedSlot !== null) { ui.selectedSlot = null; renderBoard(); }
+    });
+
+    // track list
+    var trackEl = $('#trackList');
+    trackEl.addEventListener('pointerdown', startDrag);
+    trackEl.addEventListener('click', function (e) {
+      if (suppressClick) return;
+      var b = e.target.closest('.track-row'); if (!b || !b.dataset.pid) return;
+      toggleTrackPlayer(b.dataset.pid);
+    });
+
+    document.addEventListener('pointermove', onPointerMove, { passive: false });
+    document.addEventListener('pointerup', endDrag);
+    document.addEventListener('pointercancel', cancelDrag);
+
+    // roster view
+    $('#openParserBtn').addEventListener('click', openParserSheet);
+    $('#loadSampleBtn').addEventListener('click', loadSample);
+    $$('[data-add]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var kind = b.dataset.add;
+        if (kind === 'mercenary') openPlayerSheet(null, { guest: true, guestType: 'mercenary', name: nextGuestName('mercenary'), status: 'in' });
+        else if (kind === 'friend') openPlayerSheet(null, { guest: true, guestType: 'friend', name: nextGuestName('friend'), status: 'in' });
+        else openPlayerSheet(null, { status: 'in' });
+      });
+    });
+    $('#filterChips').addEventListener('click', function (e) {
+      var b = e.target.closest('.chip'); if (!b) return;
+      ui.rosterFilter = b.dataset.f;
+      renderRoster();
+    });
+    $('#rosterSearch').addEventListener('input', function (e) {
+      ui.rosterSearch = e.target.value;
+      renderRosterGrid();
+    });
+    $('#rosterGrid').addEventListener('click', function (e) {
+      var b = e.target.closest('.pcard'); if (!b) return;
+      openPlayerSheet(b.dataset.pid);
+    });
+
+    // settings
+    $('#setName').addEventListener('input', function (e) {
+      state.team.name = e.target.value.slice(0, 24);
+      persist(); applyTheme(); renderHeader();
+    });
+    $('#setMatch').addEventListener('input', function (e) {
+      state.team.match = e.target.value.slice(0, 80);
+      persist(); renderHeader();
+    });
+    $('#setColor').addEventListener('input', function (e) { setTeamColor(e.target.value); });
+    $('#setMode').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mode]'); if (!b) return;
+      requestModeChange(b.dataset.mode);
+    });
+    $('#setQuarters').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-qn]'); if (!b) return;
+      setQuarterCount(parseInt(b.dataset.qn, 10));
+    });
+    $('#exportJsonBtn').addEventListener('click', exportJson);
+    $('#importJsonBtn').addEventListener('click', function () { $('#importFile').click(); });
+    $('#importFile').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (f) importJsonFile(f);
+    });
+    $('#resetAllBtn').addEventListener('click', function () {
+      confirmDialog({ title: '전체 초기화', desc: '팀 설정, 선수단, 모든 쿼터 배치가 지워지고 처음 상태로 돌아가요.', okText: '초기화', danger: true })
+        .then(function (ok) {
+          if (!ok) return;
+          state = defaultState();
+          ui.quarter = 1; ui.selectedSlot = null; ui.rosterFilter = 'all'; ui.rosterSearch = '';
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          persist(); renderAll(); setView('board');
+          toast('처음 상태로 돌아갔어요');
+        });
+    });
+
+    // sheet backdrop & escape
+    $('#sheetBackdrop').addEventListener('click', function (e) { if (e.target.id === 'sheetBackdrop') closeSheet(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if ($('#sheetBackdrop').classList.contains('open')) closeSheet(); } });
+  }
+
+  function init() {
+    var loaded = loadState();
+    state = loaded || defaultState();
+    for (var q = 1; q <= 4; q++) ensureQuarter(q);
+    var savedQ = 1;
+    try { savedQ = parseInt(sessionStorage.getItem(QUARTER_KEY) || '1', 10); } catch (e) {}
+    ui.quarter = clamp(savedQ, 1, state.team.quarters);
+    buildSwatches();
+    bindEvents();
+    applyTheme();
+    renderAll();
+    setView('board');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  // 테스트·디버깅용 최소 노출 (전역 오염 최소화)
+  window.UTB = {
+    getState: function () { return state; },
+    renderExportCanvas: renderExportCanvas,
+    parseRosterText: parseRosterText,
+    buildLineupText: buildLineupText,
+    loadSample: loadSample
+  };
+})();
+</script>
+</body>
+</html>
