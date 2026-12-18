@@ -517,9 +517,9 @@
     border: 1px solid rgba(255,255,255,0.35); background: rgba(7,11,18,0.85); color: #fff;
     font-size: 12px; font-weight: 800; cursor: pointer; line-height: 1;
   }
-  .cap-preview { margin-top: 8px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-2); background: #0B1220; }
+  .cap-preview { margin-top: 8px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-2); background: #0B1220; display: flex; justify-content: center; }
   .cap-preview[hidden] { display: none; }
-  .cap-preview img { display: block; width: 100%; max-height: 230px; object-fit: contain; }
+  .cap-preview img { display: block; width: auto; max-width: 100%; height: auto; max-height: 320px; object-fit: contain; }
   .cap-key-box { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,0.025); }
   .cap-key-row { display: flex; gap: 6px; }
   .cap-key-row input {
@@ -2092,6 +2092,11 @@
     }
   }
 
+  function scrollCaptureResultIntoView() {
+    var box = $('#capResult');
+    if (!box || box.hidden) return;
+    try { box.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  }
   function applyCaptureParsed(mode) {
     if (cap.busy || !cap.list || !cap.list.length) return;
     ui.lastParsed = cap.list.slice();
@@ -2242,7 +2247,10 @@
       cap.list = list;
       cap.notes = String(json.notes || '').trim();
       cap.source = 'Gemini AI 인식 결과 · 캡처 ' + cap.images.length + '장';
+      cap.previewOpen = false;
+      renderCaptureThumbs();
       renderCaptureResult();
+      scrollCaptureResultIntoView();
       setCapStatus('미리보기를 확인한 뒤 “명단에 추가” 또는 “명단 교체”를 눌러 주세요.');
       toast(list.length + '명을 읽었어요 · 확인 후 명단에 반영하세요');
     }).catch(function (err) {
@@ -2366,7 +2374,10 @@
       cap.list = captureJsonToList(CAPTURE_DEMO);
       cap.notes = CAPTURE_DEMO.notes;
       cap.source = '예시 캡처 체험 결과 (실제 AI 호출 없음)';
+      cap.previewOpen = false;
+      renderCaptureThumbs();
       renderCaptureResult();
+      scrollCaptureResultIntoView();
       setCapStatus('체험 모드 완료! 실제 내 캡처를 읽으려면 Gemini API 키를 넣고 “AI로 명단 읽기”를 누르세요.');
       toast('예시 캡처에서 ' + cap.list.length + '명을 읽었어요');
     }, 700);
