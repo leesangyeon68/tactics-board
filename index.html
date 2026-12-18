@@ -484,6 +484,78 @@
     font-size: 12.5px; line-height: 1.55; resize: vertical; outline: none;
   }
 
+  /* ── 📷 캡처로 불러오기 ─────────────────── */
+  .cap-drop {
+    margin-top: 12px; padding: 14px 12px; border-radius: 14px;
+    border: 1.5px dashed var(--line-2); background: rgba(255,255,255,0.025);
+    text-align: center; cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .cap-drop:hover, .cap-drop.over { border-color: rgba(var(--team-rgb), 0.85); background: rgba(var(--team-rgb), 0.08); }
+  .cap-drop:focus-visible { outline: 2px solid #FDE047; outline-offset: 2px; }
+  .cap-drop-icon { font-size: 22px; line-height: 1.2; }
+  .cap-drop-t { margin-top: 3px; font-size: 13.5px; font-weight: 800; }
+  .cap-drop-s { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+  .cap-thumbs { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding: 2px 2px 6px; min-width: 0; scrollbar-width: thin; }
+  .cap-thumbs[hidden] { display: none; }
+  .cap-thumb {
+    position: relative; flex-shrink: 0; width: 92px; height: 124px; padding: 0;
+    border-radius: 11px; overflow: hidden; border: 1px solid var(--line-2);
+    background: var(--panel-2); cursor: pointer;
+  }
+  .cap-thumb.active { border-color: rgb(var(--team-rgb)); box-shadow: 0 0 0 2px rgba(var(--team-rgb), 0.45); }
+  .cap-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; pointer-events: none; }
+  .cap-thumb-n {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 5px 2px;
+    font-size: 9.5px; font-weight: 700; color: #fff; text-align: left;
+    background: linear-gradient(transparent, rgba(0,0,0,0.82));
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cap-thumb-x {
+    position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; padding: 0;
+    display: grid; place-items: center; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.35); background: rgba(7,11,18,0.85); color: #fff;
+    font-size: 12px; font-weight: 800; cursor: pointer; line-height: 1;
+  }
+  .cap-preview { margin-top: 8px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-2); background: #0B1220; }
+  .cap-preview[hidden] { display: none; }
+  .cap-preview img { display: block; width: 100%; max-height: 230px; object-fit: contain; }
+  .cap-key-box { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,0.025); }
+  .cap-key-row { display: flex; gap: 6px; }
+  .cap-key-row input {
+    flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 11px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+    font-size: 13px; font-weight: 600; outline: none;
+  }
+  .cap-key-row input:focus { border-color: rgba(var(--team-rgb), 0.7); }
+  .cap-key-row .btn { flex-shrink: 0; }
+  .cap-key-help { margin: 6px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+  .cap-key-help a { color: #7DD3FC; font-weight: 700; }
+  .cap-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .cap-actions .btn { flex: 1 1 140px; }
+  .cap-actions .btn[disabled], .cap-key-row .btn[disabled] { opacity: 0.55; pointer-events: none; }
+  .cap-status { margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .cap-status:empty { display: none; }
+  .cap-spinner {
+    display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -2px;
+    border-radius: 50%; border: 2px solid rgba(255,255,255,0.22); border-top-color: rgb(var(--team-rgb));
+    animation: capSpin 0.8s linear infinite;
+  }
+  @keyframes capSpin { to { transform: rotate(360deg); } }
+  .cap-error {
+    margin-top: 4px; padding: 9px 12px; border-radius: 11px;
+    border: 1px solid rgba(244,63,94,0.45); background: rgba(244,63,94,0.10);
+    color: #FDA4AF; font-size: 12.5px; line-height: 1.5;
+  }
+  .cap-badge {
+    display: inline-block; font-size: 10.5px; font-weight: 800; color: #FDE68A;
+    background: rgba(253,224,71,0.12); border: 1px solid rgba(253,224,71,0.35);
+    padding: 2px 8px; border-radius: 99px;
+  }
+  .cap-result-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; flex-wrap: wrap; }
+  .cap-note { margin: 8px 0 0; font-size: 12px; line-height: 1.55; color: #CBD5E1; }
+  .cap-result-box[hidden] { display: none; }
+
   /* ── Toast & drag ghost ─────────────────── */
   .toast {
     position: fixed; left: 50%; bottom: calc(22px + var(--safe-b)); z-index: 120;
@@ -555,6 +627,7 @@
                 <p>팀 이름과 선수 명단만 넣으면 쿼터별 라인업과 출전 기록을 바로 짤 수 있어요.</p>
                 <div class="empty-actions">
                   <button type="button" class="btn btn-team" data-empty-act="sample">청룡FC 샘플 불러오기</button>
+                  <button type="button" class="btn" data-empty-act="capture">📷 캡처 불러오기</button>
                   <button type="button" class="btn" data-empty-act="paste">카톡·밴드 명단 붙여넣기</button>
                   <button type="button" class="btn btn-ghost" data-empty-act="settings">팀 설정</button>
                 </div>
@@ -593,7 +666,8 @@
             <p class="sec-sub" id="rosterSummary"></p>
           </div>
           <div class="roster-actions">
-            <button type="button" class="btn btn-team" id="openParserBtn">명단 붙여넣기</button>
+            <button type="button" class="btn btn-team" id="openCaptureBtn">📷 캡처 불러오기</button>
+            <button type="button" class="btn" id="openParserBtn">명단 붙여넣기</button>
             <button type="button" class="btn" id="loadSampleBtn">청룡FC 샘플 불러오기</button>
           </div>
         </div>
@@ -1689,6 +1763,18 @@
     ui.lastParsed = parseRosterText(ui.parserText);
     renderParserResult();
   }
+  function previewChipsHtml(list) {
+    var counts = { in: 0, maybe: 0, out: 0, none: 0, guest: 0 };
+    list.forEach(function (it) { if (it.guest) counts.guest++; else counts[it.status]++; });
+    var summary = '총 ' + list.length + '명 인식 · 참석 ' + counts.in + ' · 미정 ' + counts.maybe + ' · 불참 ' + counts.out + ' · 미참여 ' + counts.none + (counts.guest ? ' · 용병/지인 ' + counts.guest : '');
+    var chips = list.map(function (it) {
+      var stLabel = it.guest ? '용병' : (STATUS_LABEL[it.status] || '참석');
+      var dotCls = it.guest ? 'guest' : it.status;
+      return '<span class="pchip' + (it.guest ? ' guest' : '') + '"><span class="dot ' + dotCls + '"></span>' + esc(it.name) + ' <small>' + stLabel + '</small></span>';
+    }).join('');
+    return '<div class="parser-summary">' + summary + '</div><div class="preview-chips">' + chips + '</div>';
+  }
+
   function renderParserResult() {
     var box = $('#parserResult');
     var foot = $('#parserFoot');
@@ -1701,15 +1787,7 @@
       cb.forEach(function (b) { b.addEventListener('click', closeSheet); });
       return;
     }
-    var counts = { in: 0, maybe: 0, out: 0, none: 0, guest: 0 };
-    list.forEach(function (it) { if (it.guest) counts.guest++; else counts[it.status]++; });
-    var summary = '총 ' + list.length + '명 인식 · 참석 ' + counts.in + ' · 미정 ' + counts.maybe + ' · 불참 ' + counts.out + ' · 미참여 ' + counts.none + (counts.guest ? ' · 용병/지인 ' + counts.guest : '');
-    var chips = list.map(function (it) {
-      var stLabel = it.guest ? '용병' : (STATUS_LABEL[it.status] || '참석');
-      var dotCls = it.guest ? 'guest' : it.status;
-      return '<span class="pchip' + (it.guest ? ' guest' : '') + '"><span class="dot ' + dotCls + '"></span>' + esc(it.name) + ' <small>' + stLabel + '</small></span>';
-    }).join('');
-    box.innerHTML = '<div class="parser-summary">' + summary + '</div><div class="preview-chips">' + chips + '</div>';
+    box.innerHTML = previewChipsHtml(list);
     if (foot) {
       foot.innerHTML =
         '<button type="button" class="btn" data-close>취소</button>' +
@@ -1746,6 +1824,552 @@
     persist(); closeSheet(); renderAll();
     if (ui.view !== 'roster') setView('roster');
     toast((mode === 'replace' ? '명단을 교체했어요' : '명단에 추가했어요') + ' · ' + added + '명 반영');
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     📷 캡처로 불러오기 — Gemini Vision → 스마트 파서 미리보기
+     ════════════════════════════════════════════════════════════ */
+  var CAPTURE_KEY_STORAGE = 'utb_gemini_api_key';
+  var CAPTURE_MODEL = 'gemini-2.5-flash';
+  var CAPTURE_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + CAPTURE_MODEL + ':generateContent';
+  var CAPTURE_MAX_IMAGES = 8;
+  var CAPTURE_PROMPT = [
+    '너는 축구·풋살 팀 단톡방(네이버 밴드·카카오톡)의 경기 참석 투표 캡처에서 명단을 읽어 주는 도우미다.',
+    '첨부된 이미지들은 같은 투표 화면을 여러 장으로 나눠 캡처한 것일 수 있다. 모든 이미지의 내용을 합쳐 중복 없이 정리해라.',
+    '- attendees: 참석/가능/참가/출석 등으로 표시된 사람 이름 (화면에 보이는 그대로, 숫자 접미사 포함)',
+    '- maybe: 미정/보류 등으로 표시된 사람 이름',
+    '- absent: 불참/불가/결석 등으로 표시된 사람 이름',
+    '- mercenaries: 화면에 적힌 용병(또는 지인·게스트) 인원 수 (정수)',
+    '- notes: 그 밖에 참고할 내용 (예: "용병: 홍길동", "지인 1명", "미투표 3명") — 한 줄로 간단히',
+    '이름은 이미지에 실제로 보이는 것만 적고 추측하지 마라. 투표 버튼·안내 문구·날짜·장소·제목은 이름이 아니다.',
+    '응답은 지정된 JSON 스키마로만 하라.'
+  ].join('\n');
+  var CAPTURE_DEMO = {
+    attendees: ['홍길동', '김철수', '이영희', '박민수', '최지훈', '정하늘'],
+    maybe: ['강서준', '윤도현'],
+    absent: ['한지민', '조민재', '임서연'],
+    mercenaries: 1,
+    notes: '용병 1명 · 미참여 4명(신동혁, 권유진, 배성호, 문지훈)'
+  };
+  var cap = { images: [], active: -1, previewOpen: false, busy: false, list: null, notes: '', source: '', error: '' };
+
+  function loadCaptureKey() {
+    try { return localStorage.getItem(CAPTURE_KEY_STORAGE) || ''; } catch (e) { return ''; }
+  }
+  function saveCaptureKeyFromInput(showMsg) {
+    var el = $('#capKey');
+    var val = el ? el.value.trim() : '';
+    try {
+      if (val) localStorage.setItem(CAPTURE_KEY_STORAGE, val);
+      else localStorage.removeItem(CAPTURE_KEY_STORAGE);
+    } catch (e) {}
+    if (showMsg) {
+      toast(val ? 'Gemini API 키를 이 브라우저에 저장했어요' : '저장된 API 키를 지웠어요');
+      setCapStatus(val ? '🔐 API 키가 저장돼 있어요 · 이 브라우저(localStorage)에만 보관돼요' : '');
+    }
+    return val;
+  }
+  function setCapStatus(html) {
+    var el = $('#capStatus');
+    if (el) el.innerHTML = html || '';
+  }
+  function setCaptureBusy(b) {
+    cap.busy = !!b;
+    var run = $('#capRun'), demo = $('#capDemo'), saveB = $('#capKeySave');
+    if (run) { run.disabled = cap.busy; run.textContent = cap.busy ? 'AI가 읽는 중…' : 'AI로 명단 읽기'; }
+    if (demo) demo.disabled = cap.busy;
+    if (saveB) saveB.disabled = cap.busy;
+  }
+
+  function openCaptureSheet() {
+    cap = { images: [], active: -1, previewOpen: false, busy: false, list: null, notes: '', source: '', error: '' };
+    var html =
+      '<div class="sheet-head">' +
+        '<div><span class="sheet-kicker">AI 명단 인식</span><h3 class="sheet-title">📷 캡처로 불러오기</h3></div>' +
+        '<button type="button" class="icon-btn" data-close>닫기</button>' +
+      '</div>' +
+      '<p class="hint" style="margin-top:8px;">밴드·카톡 투표 화면을 캡처해서 올리면 AI가 <b>참석 · 미정 · 불참 · 용병</b> 명단을 읽어 정리해요. 긴 투표는 여러 장으로 나눠 한 번에 올려도 돼요.</p>' +
+      '<div class="cap-drop" id="capDrop" role="button" tabindex="0" aria-label="캡처 이미지 선택 또는 끌어다 놓기">' +
+        '<div class="cap-drop-icon">📷</div>' +
+        '<div class="cap-drop-t">캡처 이미지 선택 · 여기에 끌어다 놓기</div>' +
+        '<div class="cap-drop-s">JPG · PNG · 여러 장 동시 선택 (최대 ' + CAPTURE_MAX_IMAGES + '장)</div>' +
+      '</div>' +
+      '<input type="file" id="capFileInput" accept="image/*" multiple hidden>' +
+      '<div class="cap-thumbs" id="capThumbs" hidden></div>' +
+      '<div class="cap-preview" id="capPreview" hidden><img id="capPreviewImg" alt="선택한 캡처 미리보기"></div>' +
+      '<div class="cap-key-box">' +
+        '<div class="cap-key-row">' +
+          '<input type="password" id="capKey" placeholder="Gemini API 키 (AIza…)" autocomplete="off" spellcheck="false" value="' + esc(loadCaptureKey()) + '" aria-label="Gemini API 키">' +
+          '<button type="button" class="btn btn-sm" id="capKeySave">저장</button>' +
+        '</div>' +
+        '<p class="cap-key-help">🔑 무료 키 발급: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a><br>키는 이 브라우저(localStorage)에만 저장되고 소스코드에는 들어가지 않아요.</p>' +
+      '</div>' +
+      '<div class="cap-actions">' +
+        '<button type="button" class="btn btn-sm" id="capDemo">예시 캡처로 체험하기</button>' +
+        '<button type="button" class="btn btn-sm btn-team" id="capRun">AI로 명단 읽기</button>' +
+      '</div>' +
+      '<div class="cap-status" id="capStatus"></div>' +
+      '<div class="parser-result cap-result-box" id="capResult" hidden></div>' +
+      '<div class="sheet-foot" id="capFoot"><button type="button" class="btn" data-close>취소</button></div>';
+    openSheet(html);
+
+    var drop = $('#capDrop');
+    var fileInput = $('#capFileInput');
+    drop.addEventListener('click', function () { if (!cap.busy) fileInput.click(); });
+    drop.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!cap.busy) fileInput.click(); }
+    });
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); if (!cap.busy) drop.classList.add('over'); });
+    });
+    drop.addEventListener('dragleave', function (e) { e.preventDefault(); drop.classList.remove('over'); });
+    drop.addEventListener('drop', function (e) {
+      e.preventDefault(); e.stopPropagation(); drop.classList.remove('over');
+      if (cap.busy) return;
+      addCaptureFiles(e.dataTransfer && e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', function () {
+      addCaptureFiles(fileInput.files);
+      fileInput.value = '';
+    });
+    $('#capKeySave').addEventListener('click', function () { saveCaptureKeyFromInput(true); });
+    $('#capKey').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); saveCaptureKeyFromInput(true); }
+    });
+    $('#capDemo').addEventListener('click', runCaptureDemo);
+    $('#capRun').addEventListener('click', runCaptureAI);
+    renderCaptureThumbs();
+    renderCaptureResult();
+  }
+
+  function readCaptureImage(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('read')); };
+      reader.onload = function () {
+        var dataUrl = String(reader.result || '');
+        var mime = file.type || 'image/png';
+        var name = file.name || ('capture_' + Date.now() + '.png');
+        function done(im) { resolve(im); }
+        try {
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var w0 = img.naturalWidth || 0, h0 = img.naturalHeight || 0;
+              var big = file.size > 4 * 1024 * 1024 || dataUrl.length > 6 * 1024 * 1024;
+              var scale = Math.min(1, 1440 / Math.max(1, w0), 6000 / Math.max(1, h0));
+              if (!big || scale >= 1) { done({ name: name, mime: mime, dataUrl: dataUrl, demo: false }); return; }
+              var w = Math.max(1, Math.round(w0 * scale)), h = Math.max(1, Math.round(h0 * scale));
+              var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+              var cx = cv.getContext('2d');
+              cx.fillStyle = '#FFFFFF'; cx.fillRect(0, 0, w, h);
+              cx.drawImage(img, 0, 0, w, h);
+              done({ name: name, mime: 'image/jpeg', dataUrl: cv.toDataURL('image/jpeg', 0.9), demo: false });
+            } catch (err) {
+              done({ name: name, mime: mime, dataUrl: dataUrl, demo: false });
+            }
+          };
+          img.onerror = function () { done({ name: name, mime: mime, dataUrl: dataUrl, demo: false }); };
+          img.src = dataUrl;
+        } catch (err) { done({ name: name, mime: mime, dataUrl: dataUrl, demo: false }); }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function addCaptureFiles(fileList) {
+    if (!fileList || !fileList.length) return;
+    var files = Array.prototype.slice.call(fileList);
+    var imgs = files.filter(function (f) {
+      return /^image\//i.test(f.type || '') || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name || '');
+    });
+    if (!imgs.length) { toast('이미지 파일(PNG·JPG)만 올릴 수 있어요'); return; }
+    var room = CAPTURE_MAX_IMAGES - cap.images.length;
+    if (room <= 0) { toast('캡처는 최대 ' + CAPTURE_MAX_IMAGES + '장까지 올릴 수 있어요'); return; }
+    if (imgs.length > room) { toast('최대 ' + CAPTURE_MAX_IMAGES + '장까지라 ' + room + '장만 추가했어요'); imgs = imgs.slice(0, room); }
+    var added = 0, firstNewIdx = -1;
+    var chain = Promise.resolve();
+    imgs.forEach(function (f) {
+      chain = chain.then(function () {
+        return readCaptureImage(f).then(function (im) {
+          if (cap.images.length >= CAPTURE_MAX_IMAGES) return;
+          cap.images.push(im);
+          if (firstNewIdx < 0) firstNewIdx = cap.images.length - 1;
+          added++;
+          renderCaptureThumbs();
+        }).catch(function () { toast('이미지를 읽지 못했어요: ' + (f.name || '파일')); });
+      });
+    });
+    chain.then(function () {
+      if (!added) return;
+      cap.list = null; cap.notes = ''; cap.source = ''; cap.error = '';
+      cap.active = firstNewIdx; cap.previewOpen = false;
+      renderCaptureThumbs();
+      renderCaptureResult();
+      setCapStatus('📎 캡처 ' + cap.images.length + '장 선택됨 · “AI로 명단 읽기”를 눌러 주세요');
+    });
+  }
+
+  function renderCaptureThumbs() {
+    var box = $('#capThumbs');
+    var prev = $('#capPreview');
+    var prevImg = $('#capPreviewImg');
+    if (!box) return;
+    if (!cap.images.length) {
+      box.hidden = true; box.innerHTML = '';
+      if (prev) prev.hidden = true;
+      cap.active = -1; cap.previewOpen = false;
+      return;
+    }
+    box.hidden = false;
+    if (cap.active < 0 || cap.active >= cap.images.length) cap.active = 0;
+    box.innerHTML = cap.images.map(function (im, i) {
+      return '<div class="cap-thumb' + (i === cap.active ? ' active' : '') + '" data-cap-thumb="' + i + '" role="button" tabindex="0" aria-label="' + esc(im.name) + ' 미리보기">' +
+        '<img src="' + im.dataUrl + '" alt="' + esc(im.name) + '">' +
+        '<span class="cap-thumb-n">' + esc(im.demo ? '예시 캡처' : im.name) + '</span>' +
+        '<button type="button" class="cap-thumb-x" data-cap-remove="' + i + '" aria-label="이 캡처 빼기">✕</button>' +
+      '</div>';
+    }).join('');
+    $$('[data-cap-thumb]', box).forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('[data-cap-remove]')) return;
+        var i = parseInt(el.dataset.capThumb, 10);
+        if (cap.active === i) cap.previewOpen = !cap.previewOpen;
+        else { cap.active = i; cap.previewOpen = true; }
+        renderCaptureThumbs();
+      });
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+      });
+    });
+    $$('[data-cap-remove]', box).forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (cap.busy) return;
+        var i = parseInt(b.dataset.capRemove, 10);
+        cap.images.splice(i, 1);
+        if (cap.active >= cap.images.length) cap.active = cap.images.length - 1;
+        cap.list = null; cap.notes = ''; cap.source = ''; cap.error = '';
+        if (!cap.images.length) cap.previewOpen = false;
+        renderCaptureThumbs();
+        renderCaptureResult();
+        setCapStatus(cap.images.length ? ('📎 캡처 ' + cap.images.length + '장 선택됨') : '');
+      });
+    });
+    if (prev && prevImg) {
+      var cur = cap.images[cap.active];
+      var showPrev = !!(cur && cap.previewOpen);
+      prev.hidden = !showPrev;
+      if (showPrev) { prevImg.src = cur.dataUrl; prevImg.alt = cur.name + ' 미리보기'; }
+    }
+  }
+
+  function renderCaptureResult() {
+    var box = $('#capResult');
+    var foot = $('#capFoot');
+    if (!box) return;
+    var html = '';
+    if (cap.error) html += '<div class="cap-error">' + esc(cap.error) + '</div>';
+    if (cap.list && cap.list.length) {
+      html = '<div class="cap-result-head"><span class="cap-badge">' + esc(cap.source || 'AI 인식 결과') + '</span></div>' +
+        previewChipsHtml(cap.list) +
+        (cap.notes ? '<p class="cap-note">📝 ' + esc(cap.notes) + '</p>' : '');
+    }
+    box.innerHTML = html;
+    box.hidden = !html;
+    if (foot) {
+      if (cap.list && cap.list.length) {
+        foot.innerHTML = '<button type="button" class="btn" data-close>취소</button>' +
+          '<button type="button" class="btn" id="capAppend">명단에 추가</button>' +
+          '<button type="button" class="btn btn-team" id="capReplace">명단 교체</button>';
+        $$('[data-close]', foot).forEach(function (b) { b.addEventListener('click', closeSheet); });
+        $('#capAppend').addEventListener('click', function () { applyCaptureParsed('append'); });
+        $('#capReplace').addEventListener('click', function () { applyCaptureParsed('replace'); });
+      } else {
+        foot.innerHTML = '<button type="button" class="btn" data-close>취소</button>';
+        $$('[data-close]', foot).forEach(function (b) { b.addEventListener('click', closeSheet); });
+      }
+    }
+  }
+
+  function applyCaptureParsed(mode) {
+    if (cap.busy || !cap.list || !cap.list.length) return;
+    ui.lastParsed = cap.list.slice();
+    applyParsed(mode);
+  }
+
+  function parseJsonLoose(text) {
+    var s = String(text || '').trim();
+    if (!s) return null;
+    s = s.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+    try { return JSON.parse(s); } catch (e) {}
+    var a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a >= 0 && b > a) { try { return JSON.parse(s.slice(a, b + 1)); } catch (e2) {} }
+    return null;
+  }
+
+  function cleanAiName(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return '';
+    s = s.replace(/^\s*\d+\s*[.)]\s*/, '').replace(/^[\-–—•·▪▶▷■□○●◇◆★☆>»\s]+/, '');
+    s = s.replace(/\s*[\(（]?\s*(참석|미정|불참|불참석|미참여|미투표|용병|지인|게스트|가능|불가|확정|보류)\s*[\)）]?\s*$/g, '').trim();
+    s = s.replace(/\s*(님|씨)$/, '').trim();
+    s = s.replace(/[~!@#$%^&*_+=\\|<>{}]+$/g, '').trim();
+    s = s.replace(/^[\[\(（]+|[\]\)）]+$/g, '').trim();
+    if (!s || s.length > 24) return '';
+    if (!/[\uAC00-\uD7A3A-Za-z]/.test(s)) return '';
+    return s;
+  }
+
+  function captureJsonToList(json) {
+    if (!json || typeof json !== 'object') return [];
+    var list = [], seen = {};
+    function addMercCount(n) {
+      var i = 1;
+      while (n > 0 && i < 200) {
+        var nm = '용병' + i; i++;
+        if (seen[normKey(nm)]) continue;
+        seen[normKey(nm)] = true;
+        list.push({ name: nm, status: 'in', guest: true, guestType: 'mercenary', note: '' });
+        n--;
+      }
+    }
+    function addName(raw, status, guest, guestType, note) {
+      var nm = cleanAiName(raw);
+      if (!nm) return;
+      var k = normKey(nm);
+      if (seen[k]) return;
+      seen[k] = true;
+      list.push({ name: nm, status: STATUS_LABEL[status] ? status : 'in', guest: !!guest, guestType: guest ? (guestType || 'mercenary') : null, note: note || '' });
+    }
+    function addNames(arr, status, guest, guestType, note) {
+      if (Array.isArray(arr)) arr.forEach(function (n) { addName(n, status, guest, guestType, note); });
+      else if (typeof arr === 'string') arr.split(/[,，、;；\n]/).forEach(function (n) { addName(n, status, guest, guestType, note); });
+    }
+    addNames(json.attendees, 'in');
+    addNames(json.maybe, 'maybe');
+    addNames(json.absent, 'out');
+    var merc = json.mercenaries;
+    if (Array.isArray(merc)) {
+      merc.forEach(function (n) {
+        if (typeof n === 'string' && /^\d+$/.test(n.trim())) { addMercCount(Math.min(parseInt(n, 10) || 0, 15)); return; }
+        if (typeof n === 'number') { addMercCount(Math.min(Math.max(n || 0, 0), 15)); return; }
+        addName(n, 'in', true, 'mercenary', '용병');
+      });
+    } else {
+      var count = typeof merc === 'number' ? merc : parseInt(String(merc == null ? '0' : merc), 10);
+      addMercCount(Math.min(Math.max(count || 0, 0), 15));
+    }
+    return list;
+  }
+
+  function geminiReadCapture(images, key) {
+    var parts = [{ text: CAPTURE_PROMPT }];
+    images.forEach(function (im) {
+      var b64 = String(im.dataUrl || '').split(',')[1] || '';
+      if (b64) parts.push({ inlineData: { mimeType: im.mime || 'image/png', data: b64 } });
+    });
+    var body = {
+      contents: [{ role: 'user', parts: parts }],
+      generationConfig: {
+        temperature: 0.1,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            attendees: { type: 'ARRAY', items: { type: 'STRING' } },
+            maybe: { type: 'ARRAY', items: { type: 'STRING' } },
+            absent: { type: 'ARRAY', items: { type: 'STRING' } },
+            mercenaries: { type: 'INTEGER' },
+            notes: { type: 'STRING' }
+          },
+          required: ['attendees', 'maybe', 'absent', 'mercenaries', 'notes']
+        }
+      }
+    };
+    return fetch(CAPTURE_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+        if (!res.ok) {
+          var msg = (data && data.error && data.error.message) || ('HTTP ' + res.status);
+          if (res.status === 400 && /API[ _]?KEY|api key not valid/i.test(msg)) throw new Error('API 키가 올바르지 않아요. aistudio.google.com/apikey 에서 키를 다시 확인해 주세요.');
+          if (res.status === 403) throw new Error('API 키 권한이 없거나 Generative Language API가 꺼져 있어요. 오류: ' + String(msg).slice(0, 100));
+          if (res.status === 429) throw new Error('무료 사용 한도를 초과했어요. 잠시 후 다시 시도해 주세요.');
+          if (res.status >= 500) throw new Error('Gemini 서버가 잠시 바쁜 것 같아요. 잠시 후 다시 시도해 주세요.');
+          throw new Error('AI 호출에 실패했어요: ' + String(msg).slice(0, 120));
+        }
+        var cand = data && data.candidates && data.candidates[0];
+        if (!cand) {
+          var blocked = data && data.promptFeedback && data.promptFeedback.blockReason;
+          throw new Error(blocked ? '이미지를 읽을 수 없어요 (' + blocked + ')' : 'AI가 결과를 돌려주지 않았어요. 다시 시도해 주세요.');
+        }
+        var text = '';
+        if (cand.content && cand.content.parts) text = cand.content.parts.map(function (p) { return p.text || ''; }).join('');
+        var json = parseJsonLoose(text);
+        if (!json) throw new Error('AI 응답을 해석하지 못했어요. 다시 시도해 주세요.');
+        return json;
+      });
+    }).catch(function (err) {
+      if (err && err.name === 'TypeError') throw new Error('네트워크 연결을 확인해 주세요. (Gemini API에 닿지 않았어요)');
+      throw err;
+    });
+  }
+
+  function runCaptureAI() {
+    if (cap.busy) return;
+    if (!cap.images.length) { toast('캡처 이미지를 먼저 선택해 주세요'); var d = $('#capDrop'); if (d) d.focus(); return; }
+    var key = saveCaptureKeyFromInput(false);
+    if (!key) { toast('Gemini API 키를 먼저 넣어 주세요 · 무료로 발급받을 수 있어요'); var ki = $('#capKey'); if (ki) ki.focus(); return; }
+    cap.error = ''; cap.list = null; cap.source = ''; cap.notes = '';
+    renderCaptureResult();
+    setCaptureBusy(true);
+    setCapStatus('<span class="cap-spinner"></span>' + cap.images.length + '장의 캡처에서 명단을 읽고 있어요… (보통 3~8초)');
+    geminiReadCapture(cap.images, key).then(function (json) {
+      if (!$('#capResult')) return;
+      setCaptureBusy(false);
+      var list = captureJsonToList(json);
+      if (!list.length) {
+        cap.error = '명단을 읽지 못했어요. 캡처가 잘렸거나 글자가 흐리면 다시 찍어 올려 보세요.';
+        renderCaptureResult();
+        setCapStatus('');
+        return;
+      }
+      cap.list = list;
+      cap.notes = String(json.notes || '').trim();
+      cap.source = 'Gemini AI 인식 결과 · 캡처 ' + cap.images.length + '장';
+      renderCaptureResult();
+      setCapStatus('미리보기를 확인한 뒤 “명단에 추가” 또는 “명단 교체”를 눌러 주세요.');
+      toast(list.length + '명을 읽었어요 · 확인 후 명단에 반영하세요');
+    }).catch(function (err) {
+      if (!$('#capResult')) return;
+      setCaptureBusy(false);
+      cap.error = (err && err.message) ? err.message : 'AI 호출에 실패했어요. 잠시 후 다시 시도해 주세요.';
+      renderCaptureResult();
+      setCapStatus('');
+    });
+  }
+
+  /* ── 예시 캡처(Canvas로 밴드 투표 화면 재현) ── */
+  function buildDemoCaptureCanvas() {
+    var W = 720, H = 1400;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var c = cv.getContext('2d');
+
+    c.fillStyle = '#EEF1F5'; c.fillRect(0, 0, W, H);
+    // 상태바
+    c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, W, 56);
+    txt(c, '9:41', 30, 36, { size: 22, weight: 800, color: '#111827', font: FONT });
+    for (var b = 0; b < 4; b++) { c.fillStyle = '#111827'; c.fillRect(600 + b * 9, 30 - b * 3, 6, 10 + b * 3); }
+    rr(c, 648, 22, 40, 18, 5); c.strokeStyle = '#111827'; c.lineWidth = 2.5; c.stroke();
+    c.fillStyle = '#111827'; c.fillRect(652, 26, 26, 10);
+    rr(c, 690, 27, 4, 8, 2); c.fill();
+
+    // 밴드 헤더
+    c.fillStyle = '#00C73C'; c.fillRect(0, 56, W, 92);
+    txt(c, '‹', 30, 120, { size: 52, weight: 700, color: '#FFFFFF', font: FONT });
+    txt(c, '밴드', W / 2, 116, { size: 32, weight: 800, color: '#FFFFFF', font: FONT, align: 'center' });
+    txt(c, '⋯', W - 30, 120, { size: 34, weight: 800, color: '#FFFFFF', font: FONT, align: 'right' });
+
+    // 그룹 헤더
+    c.fillStyle = '#FFFFFF'; c.fillRect(0, 148, W, 96);
+    c.beginPath(); c.arc(62, 196, 28, 0, Math.PI * 2); c.fillStyle = '#22C55E'; c.fill();
+    txt(c, '청', 62, 197, { size: 25, weight: 900, color: '#FFFFFF', font: FONT, align: 'center', base: 'middle' });
+    txt(c, '청룡FC', 104, 190, { size: 28, weight: 900, color: '#0F172A', font: FONT });
+    txt(c, '밴드 멤버 43명 · 단톡방', 104, 222, { size: 19, weight: 600, color: '#64748B', font: FONT });
+    c.fillStyle = '#E2E8F0'; c.fillRect(0, 244, W, 2);
+
+    // 투표 카드
+    var x0 = 24, cw = W - 48, y0 = 270, ch = 720;
+    c.save();
+    c.shadowColor = 'rgba(15,23,42,0.10)'; c.shadowBlur = 20; c.shadowOffsetY = 6;
+    rr(c, x0, y0, cw, ch, 26); c.fillStyle = '#FFFFFF'; c.fill();
+    c.restore();
+    rr(c, x0, y0, cw, ch, 26); c.strokeStyle = '#E2E8F0'; c.lineWidth = 1.5; c.stroke();
+
+    rr(c, x0 + 28, y0 + 28, 80, 40, 20); c.fillStyle = '#DCFCE7'; c.fill();
+    txt(c, '투표', x0 + 68, y0 + 56, { size: 21, weight: 800, color: '#15803D', font: FONT, align: 'center' });
+    txt(c, '진행 중 · 12명 참여', x0 + 122, y0 + 56, { size: 19, weight: 700, color: '#94A3B8', font: FONT });
+
+    txt(c, '일요일 아침 축구 참석 투표', x0 + 28, y0 + 120, { size: 34, weight: 900, color: '#0F172A', font: FONT });
+    txt(c, '12/20(일) 08:00 · 시민운동장', x0 + 28, y0 + 162, { size: 22, weight: 600, color: '#64748B', font: FONT });
+    c.fillStyle = '#EEF2F6'; c.fillRect(x0 + 28, y0 + 188, cw - 56, 2);
+
+    var y = y0 + 236;
+    function section(label, names, dotColor, chipBg, chipFg) {
+      c.beginPath(); c.arc(x0 + 40, y - 8, 8, 0, Math.PI * 2); c.fillStyle = dotColor; c.fill();
+      txt(c, label + ' ' + names.length + '명', x0 + 60, y, { size: 25, weight: 800, color: '#1E293B', font: FONT });
+      y += 26;
+      var cx = x0 + 28;
+      names.forEach(function (nm) {
+        c.font = '700 21px ' + FONT;
+        var tw = c.measureText(nm).width;
+        var w = Math.round(tw) + 30, h = 44;
+        if (cx + w > x0 + cw - 28) { cx = x0 + 28; y += h + 10; }
+        rr(c, cx, y, w, h, 22); c.fillStyle = chipBg; c.fill();
+        txt(c, nm, cx + w / 2, y + 30, { size: 21, weight: 700, color: chipFg, font: FONT, align: 'center' });
+        cx += w + 8;
+      });
+      y += 44 + 28;
+    }
+    section('참석', ['홍길동', '김철수', '이영희', '박민수', '최지훈', '정하늘'], '#22C55E', '#DCFCE7', '#166534');
+    section('미정', ['강서준', '윤도현'], '#F59E0B', '#FEF3C7', '#92400E');
+    section('불참', ['한지민', '조민재', '임서연'], '#EF4444', '#FEE2E2', '#991B1B');
+    section('미참여', ['신동혁', '권유진', '배성호', '문지훈'], '#94A3B8', '#E2E8F0', '#475569');
+
+    // 용병 안내
+    rr(c, x0 + 28, y - 6, cw - 56, 56, 14); c.fillStyle = '#FFF7E6'; c.fill();
+    rr(c, x0 + 28, y - 6, cw - 56, 56, 14); c.strokeStyle = '#FDE68A'; c.lineWidth = 1.5; c.stroke();
+    txt(c, '용병 1명 참석 (당근 용병 모집)', x0 + 48, y + 30, { size: 21, weight: 700, color: '#92400E', font: FONT });
+
+    // 댓글 미리보기
+    var cy = y0 + ch + 40;
+    txt(c, '댓글 12', 34, cy, { size: 26, weight: 800, color: '#0F172A', font: FONT });
+    var cmts = [['정하늘', '용병 1명 데려와요!'], ['최지훈', '이번 주도 8시 정각 시작!']];
+    cmts.forEach(function (cm, i) {
+      var yy = cy + 56 + i * 54;
+      c.beginPath(); c.arc(52, yy - 8, 18, 0, Math.PI * 2); c.fillStyle = i ? '#FDE68A' : '#BBF7D0'; c.fill();
+      txt(c, cm[0].slice(0, 1), 52, yy - 7, { size: 18, weight: 900, color: '#334155', font: FONT, align: 'center', base: 'middle' });
+      txt(c, cm[0], 82, yy, { size: 21, weight: 800, color: '#1E293B', font: FONT });
+      txt(c, cm[1], 166, yy, { size: 21, weight: 600, color: '#475569', font: FONT });
+    });
+
+    // 투표 버튼 + 홈 인디케이터
+    rr(c, 90, 1278, W - 180, 62, 31); c.fillStyle = '#00C73C'; c.fill();
+    txt(c, '투표하기', W / 2, 1318, { size: 25, weight: 800, color: '#FFFFFF', font: FONT, align: 'center' });
+    rr(c, W / 2 - 70, 1376, 140, 6, 3); c.fillStyle = '#111827'; c.fill();
+    return cv;
+  }
+
+  function runCaptureDemo() {
+    if (cap.busy) return;
+    var dataUrl;
+    try { dataUrl = buildDemoCaptureCanvas().toDataURL('image/png'); }
+    catch (e) { toast('예시 캡처 이미지를 만들지 못했어요'); return; }
+    cap.images = cap.images.filter(function (im) { return !im.demo; });
+    cap.images.unshift({ name: '예시_밴드투표_캡처.png', mime: 'image/png', dataUrl: dataUrl, demo: true });
+    if (cap.images.length > CAPTURE_MAX_IMAGES) cap.images = cap.images.slice(0, CAPTURE_MAX_IMAGES);
+    cap.active = 0; cap.previewOpen = true;
+    cap.list = null; cap.notes = ''; cap.error = ''; cap.source = '';
+    renderCaptureThumbs();
+    renderCaptureResult();
+    setCaptureBusy(true);
+    setCapStatus('<span class="cap-spinner"></span>예시 캡처에서 명단을 읽고 있어요…');
+    setTimeout(function () {
+      if (!$('#capResult')) return;
+      setCaptureBusy(false);
+      cap.list = captureJsonToList(CAPTURE_DEMO);
+      cap.notes = CAPTURE_DEMO.notes;
+      cap.source = '예시 캡처 체험 결과 (실제 AI 호출 없음)';
+      renderCaptureResult();
+      setCapStatus('체험 모드 완료! 실제 내 캡처를 읽으려면 Gemini API 키를 넣고 “AI로 명단 읽기”를 누르세요.');
+      toast('예시 캡처에서 ' + cap.list.length + '명을 읽었어요');
+    }, 700);
   }
 
   /* ════════════════════════════════════════════════════════════
@@ -2480,6 +3104,7 @@
         var a = b.dataset.emptyAct;
         if (a === 'sample') loadSample();
         else if (a === 'paste') openParserSheet();
+        else if (a === 'capture') openCaptureSheet();
         else if (a === 'settings') setView('settings');
       });
     });
@@ -2521,6 +3146,7 @@
     document.addEventListener('pointercancel', cancelDrag);
 
     // roster view
+    $('#openCaptureBtn').addEventListener('click', openCaptureSheet);
     $('#openParserBtn').addEventListener('click', openParserSheet);
     $('#loadSampleBtn').addEventListener('click', loadSample);
     $$('[data-add]').forEach(function (b) {
@@ -2584,6 +3210,7 @@
 
     // sheet backdrop & escape
     $('#sheetBackdrop').addEventListener('click', function (e) { if (e.target.id === 'sheetBackdrop') closeSheet(); });
+    ['dragover', 'drop'].forEach(function (ev) { $('#sheet').addEventListener(ev, function (e) { e.preventDefault(); }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if ($('#sheetBackdrop').classList.contains('open')) closeSheet(); } });
   }
 
@@ -2610,7 +3237,10 @@
     renderExportCanvas: renderExportCanvas,
     parseRosterText: parseRosterText,
     buildLineupText: buildLineupText,
-    loadSample: loadSample
+    loadSample: loadSample,
+    openCaptureSheet: openCaptureSheet,
+    captureJsonToList: captureJsonToList,
+    buildDemoCaptureCanvas: buildDemoCaptureCanvas
   };
 })();
 </script>
