@@ -373,8 +373,64 @@
   .pcard-top { display: flex; align-items: center; gap: 6px; }
   .pcard-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pcard-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pcard-pips { display: flex; gap: 3px; margin-top: auto; }
+  .pcard-pips { display: flex; gap: 3px; }
   .pcard .count-badge { min-width: 32px; padding: 2px 5px; font-size: 12px; }
+  .pcard:focus-visible { outline: 2px solid #FDE047; outline-offset: 2px; }
+  .pcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; }
+
+  /* ── 포지션 지정 (주/부 포지션 · 자동 배치) ── */
+  .posb {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    font-family: var(--cond); font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; line-height: 1.2;
+    padding: 1px 5px 2px; border-radius: 5px; border: 1px solid transparent; white-space: nowrap;
+  }
+  .posb.pos-gk { color: #7DD3FC; background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.45); }
+  .posb.pos-df { color: #86EFAC; background: rgba(74,222,128,0.13); border-color: rgba(74,222,128,0.42); }
+  .posb.pos-mf { color: #FCD34D; background: rgba(251,191,36,0.13); border-color: rgba(251,191,36,0.42); }
+  .posb.pos-fw { color: #FDA4AF; background: rgba(251,113,133,0.14); border-color: rgba(251,113,133,0.45); }
+  .posb.sub { border-style: dashed; opacity: 0.78; }
+  .pos-chip {
+    display: inline-flex; align-items: center; gap: 3px; min-height: 26px; padding: 0 6px;
+    border-radius: 7px; border: 1px solid var(--line-2); background: rgba(255,255,255,0.04);
+    color: var(--muted); font-size: 10.5px; font-weight: 800; line-height: 1; cursor: pointer;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .pos-chip:hover { border-color: rgba(255,255,255,0.3); }
+  .pos-chip.empty { border-style: dashed; border-color: var(--line-2); color: var(--dim); background: transparent; }
+  .pos-chip.empty:hover { color: var(--text); border-color: rgba(var(--team-rgb), 0.7); }
+  .pos-chip-plus { font-size: 12px; font-weight: 800; line-height: 0.8; }
+  .tr-name .posb { margin-left: 1px; }
+  .pick-name .posb { margin-left: 4px; vertical-align: 1px; }
+  .pospref-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; padding: 0 2px; }
+  .pospref-note { font-size: 11.5px; line-height: 1.4; color: var(--muted); min-width: 0; }
+  .toggle {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 2px;
+    border: none; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+  .toggle-track { position: relative; width: 38px; height: 22px; border-radius: 99px; background: rgba(255,255,255,0.10); border: 1px solid var(--line-2); transition: background 0.15s ease, border-color 0.15s ease; }
+  .toggle-knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #94A3B8; transition: transform 0.15s ease, background 0.15s ease; }
+  .toggle.on { color: #fff; }
+  .toggle.on .toggle-track { background: rgba(var(--team-rgb), 0.62); border-color: rgba(var(--team-rgb), 0.95); }
+  .toggle.on .toggle-knob { transform: translateX(16px); background: #fff; }
+  .pos-edit { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,0.025); }
+  .pos-edit-row { display: flex; flex-direction: column; gap: 6px; }
+  .pos-edit-row > span, .form-field > span small { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .form-field > span small { font-weight: 600; color: var(--dim); margin-left: 4px; }
+  .pos-chips { display: flex; gap: 5px; }
+  .poschip {
+    flex: 1 1 0; min-width: 0; min-height: 50px; padding: 4px 2px; border-radius: 11px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .poschip-k { font-family: var(--cond); font-size: 16px; font-weight: 800; letter-spacing: 0.05em; line-height: 1.05; }
+  .poschip-l { font-size: 10px; font-weight: 700; line-height: 1.1; opacity: 0.8; white-space: nowrap; }
+  .poschip.poschip-none .poschip-k { font-size: 13px; font-family: var(--font); letter-spacing: -0.01em; }
+  .poschip.active { color: #fff; border-color: rgba(255,255,255,0.55); background: rgba(var(--team-rgb), 0.24); box-shadow: inset 0 0 0 1px rgba(var(--team-rgb), 0.45); }
+  .poschip.pos-gk.active { background: rgba(56,189,248,0.20); border-color: rgba(56,189,248,0.8); box-shadow: inset 0 0 0 1px rgba(56,189,248,0.4); color: #E0F2FE; }
+  .poschip.pos-df.active { background: rgba(74,222,128,0.18); border-color: rgba(74,222,128,0.8); box-shadow: inset 0 0 0 1px rgba(74,222,128,0.4); color: #ECFDF5; }
+  .poschip.pos-mf.active { background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.8); box-shadow: inset 0 0 0 1px rgba(251,191,36,0.4); color: #FFFBEB; }
+  .poschip.pos-fw.active { background: rgba(251,113,133,0.18); border-color: rgba(251,113,133,0.8); box-shadow: inset 0 0 0 1px rgba(251,113,133,0.4); color: #FFF1F2; }
 
   /* ── Settings view ──────────────────────── */
   .settings-grid { display: grid; gap: 12px; }
@@ -618,6 +674,13 @@
             </div>
           </div>
           <div class="fmbar" id="formationBar" aria-label="포메이션"></div>
+          <div class="pospref-row">
+            <span class="pospref-note" id="posPrefNote">자동 배치가 선수 주 포지션을 먼저 채워요</span>
+            <button type="button" class="toggle on" id="posPriorityToggle" role="switch" aria-checked="true" aria-label="자동 배치 시 포지션 우선">
+              <span class="toggle-track"><span class="toggle-knob"></span></span>
+              <span class="toggle-text">포지션 우선</span>
+            </button>
+          </div>
           <div class="pitch-wrap">
             <div class="pitch" id="pitch" data-mode="11">
               <div class="pitch-lines" id="pitchLines" aria-hidden="true"></div>
@@ -753,6 +816,17 @@
   var STATUS_LABEL = { in: '참석', maybe: '미정', out: '불참', none: '미참여' };
   var STATUS_COLOR = { in: '#22C55E', maybe: '#F59E0B', out: '#EF4444', none: '#64748B', guest: '#FBBF24' };
 
+  /* ── 포지션 체계 ──
+     4대 그룹(GK/DF/MF/FW)으로 저장하고, 포메이션 슬롯 라벨(ST·CAM·LCB·PIV·FIX …)을 그룹으로 매핑한다. */
+  var POS_KEYS = ['GK', 'DF', 'MF', 'FW'];
+  var POS_META = { GK: { label: '골키퍼' }, DF: { label: '수비' }, MF: { label: '미드필더' }, FW: { label: '공격' } };
+  var POS_SLOT_GROUP = {
+    GK: 'GK',
+    LB: 'DF', LCB: 'DF', RCB: 'DF', RB: 'DF', CB: 'DF', LWB: 'DF', RWB: 'DF', DF: 'DF', FIX: 'DF',
+    CDM: 'MF', CAM: 'MF', LCM: 'MF', RCM: 'MF', LM: 'MF', RM: 'MF', MID: 'MF',
+    ST: 'FW', LW: 'FW', RW: 'FW', LS: 'FW', RS: 'FW', FW: 'FW', PIV: 'FW', ALA: 'FW'
+  };
+
   function fm(list) {
     return list.map(function (a) { return { pos: a[0], x: a[1], y: a[2] }; });
   }
@@ -796,6 +870,18 @@
   var SAMPLE = {
     team: { name: '청룡FC', color: '#E91E63', mode: '11', quarters: 4, match: 'vs 백호FC · 시민운동장 · 12/20(일) 08:00' },
     roles: { '김동현86': '감독', '이재훈89': '코치', '박성민 95': '총무', '최영수83': '전력분석', '강태호83': '회장', '조현우 80': '단장', '윤성호 80': '고문 · GK' },
+    // 기본 포지션: '주' 또는 '주/부' (기본 부포지션 1개)
+    pos: {
+      '서재원70': 'GK', '오민재91': 'MF/DF', '임도현90': 'DF/MF', '박성민 95': 'DF', '홍시우99': 'DF', '최영수83': 'DF/MF',
+      '한승우90': 'MF', '이재훈89': 'MF/DF', '김동현86': 'MF/FW', '신우진89': 'MF', '배현준93': 'GK/FW',
+      '용병1': 'FW', '용병2': 'FW/MF',
+      '문지호99': 'FW', '양준영99': 'MF', '송민호93': 'DF', '노윤상00': 'DF', '하준서/87': 'MF', '백승현87': 'MF',
+      '남기훈81': 'FW', '심재윤92': 'DF', '안도균89': 'MF', '장석민 80': 'DF', '류지민92': 'FW', '권도윤88': 'DF',
+      '민경훈83': 'MF', '강태호83': 'DF', '표승호91': 'FW', '탁현민82': 'MF', '채우빈85': 'MF', '진성훈91': 'FW',
+      '도경민86': 'DF', '위성민90': 'GK', '주원빈81': 'FW',
+      '구자민92': 'DF', '나윤호92': 'MF', '목지환93': 'FW', '조현우 80': 'DF', '맹지성99': 'MF', '범준혁 82': 'DF',
+      '윤성호 80': 'GK', '은도현87': 'MF', '설민규94': 'FW', '형우진93': 'DF', '어준석 90': 'FW'
+    },
     in: ['한승우90', '오민재91', '서재원70', '임도현90', '박성민 95', '이재훈89', '홍시우99', '최영수83', '김동현86'],
     maybe: ['신우진89', '배현준93'],
     out: ['문지호99', '양준영99', '송민호93', '노윤상00', '하준서/87', '백승현87', '남기훈81', '심재윤92', '안도균89', '장석민 80', '류지민92', '권도윤88', '민경훈83', '강태호83', '표승호91', '탁현민82', '채우빈85', '진성훈91', '도경민86', '위성민90', '주원빈81'],
@@ -869,7 +955,8 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2300);
+    var dur = Math.min(4600, Math.max(2300, 1400 + String(msg).length * 45));
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, dur);
   }
 
   /* ════════════════════════════════════════════════════════════
@@ -892,6 +979,7 @@
     return {
       v: 1,
       team: { name: '우리팀', color: '#3B82F6', mode: '11', quarters: 4, match: '' },
+      prefs: { posPriority: true },
       players: [],
       quarters: { 1: blankQuarter('11'), 2: blankQuarter('11'), 3: blankQuarter('11'), 4: blankQuarter('11') },
       seq: 0
@@ -923,10 +1011,12 @@
     s.team.mode = MODES[t.mode] ? t.mode : '11';
     s.team.quarters = [2, 3, 4].indexOf(parseInt(t.quarters, 10)) >= 0 ? parseInt(t.quarters, 10) : 4;
     s.team.match = typeof t.match === 'string' ? t.match.slice(0, 90) : '';
+    s.prefs.posPriority = !(d.prefs && d.prefs.posPriority === false);
     s.seq = Number.isFinite(+d.seq) ? +d.seq : 0;
     if (Array.isArray(d.players)) {
       s.players = d.players.filter(function (p) { return p && typeof p.name === 'string' && p.name.trim(); }).map(function (p) {
         var id = typeof p.id === 'string' && p.id ? p.id : (s.seq++, 'p' + s.seq);
+        var pos = normPos(p.pos);
         return {
           id: id,
           name: p.name.slice(0, 30),
@@ -935,7 +1025,9 @@
           note: typeof p.note === 'string' ? p.note.slice(0, 60) : '',
           guest: !!p.guest,
           guestType: p.guest ? (p.guestType === 'friend' ? 'friend' : 'mercenary') : null,
-          gk: !!p.gk
+          gk: !!p.gk,
+          pos: pos,
+          subPos: normSubPos(p.subPos, pos)
         };
       });
     }
@@ -994,11 +1086,85 @@
     return n;
   }
   function inQuarter(pid, q) { return state.quarters[q] && state.quarters[q].slots.indexOf(pid) >= 0; }
-  function isGK(p) { return !!(p && (p.gk || /GK|골키퍼|키퍼|골대/i.test((p.role || '') + ' ' + (p.note || '')))); }
+  function isGK(p) { return !!(p && (p.gk || normPos(p.pos) === 'GK' || /GK|골키퍼|키퍼|골대/i.test((p.role || '') + ' ' + (p.note || '')))); }
   function availCount() {
     return state.players.filter(function (p) { return p.status === 'in' || p.guest; }).length;
   }
   function statusDotClass(p) { return p.guest ? 'guest' : (p.status || 'in'); }
+
+  /* ── 포지션 유틸 ── */
+  function normPos(v) {
+    var s = String(v == null ? '' : v).trim().toUpperCase();
+    return POS_KEYS.indexOf(s) >= 0 ? s : '';
+  }
+  function normSubPos(v, pos) {
+    var arr = Array.isArray(v) ? v : (typeof v === 'string' && v ? v.split(/[\s,\/+]+/) : []);
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var k = normPos(arr[i]);
+      if (k && k !== pos && out.indexOf(k) < 0 && out.length < 2) out.push(k);
+    }
+    return out;
+  }
+  function posSpec(spec) {
+    if (Array.isArray(spec)) { var p0 = normPos(spec[0]); return { pos: p0, subPos: normSubPos(spec.slice(1), p0) }; }
+    var parts = String(spec == null ? '' : spec).split(/[\/,+\s]+/).filter(Boolean);
+    var pos = normPos(parts[0]);
+    return { pos: pos, subPos: normSubPos(parts.slice(1), pos) };
+  }
+  function slotGroup(posLabel) { return POS_SLOT_GROUP[String(posLabel || '').toUpperCase()] || ''; }
+  function posScoreFor(p, group) {
+    if (!p || !group) return 0;
+    var pos = normPos(p.pos);
+    var sub = Array.isArray(p.subPos) ? p.subPos : [];
+    if (group === 'GK') {
+      if (pos === 'GK' || (!pos && isGK(p))) return 100;
+      if (sub.indexOf('GK') >= 0) return 80;
+      if (!pos && !sub.length) return 40;
+      return 0;
+    }
+    if (pos === group) return 100;
+    if (sub.indexOf(group) >= 0) return 70;
+    if (!pos && !sub.length) return 40;
+    return 0;
+  }
+  function posBadgesHtml(p) {
+    if (!p) return '';
+    var pos = normPos(p.pos), sub = normSubPos(p.subPos, pos);
+    var h = '';
+    if (pos) h += '<span class="posb pos-' + pos.toLowerCase() + '">' + pos + '</span>';
+    sub.forEach(function (s) { h += '<span class="posb sub pos-' + s.toLowerCase() + '">' + s + '</span>'; });
+    return h;
+  }
+  function posChipsHtml(active, allowNone) {
+    var h = '';
+    if (allowNone) h += '<button type="button" class="poschip poschip-none' + (!active ? ' active' : '') + '" data-pos="" aria-pressed="' + (!active ? 'true' : 'false') + '"><span class="poschip-k">없음</span><span class="poschip-l">미지정</span></button>';
+    POS_KEYS.forEach(function (k) {
+      h += '<button type="button" class="poschip pos-' + k.toLowerCase() + (active === k ? ' active' : '') + '" data-pos="' + k + '" aria-pressed="' + (active === k ? 'true' : 'false') + '"><span class="poschip-k">' + k + '</span><span class="poschip-l">' + POS_META[k].label + '</span></button>';
+    });
+    return h;
+  }
+  function subChipsHtml(sub) {
+    sub = Array.isArray(sub) ? sub : [];
+    return POS_KEYS.map(function (k) {
+      var on = sub.indexOf(k) >= 0;
+      return '<button type="button" class="poschip pos-' + k.toLowerCase() + (on ? ' active' : '') + '" data-pos="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="poschip-k">' + k + '</span><span class="poschip-l">' + POS_META[k].label + '</span></button>';
+    }).join('');
+  }
+  function findPlayerIn(st, pid) {
+    if (!st || !st.players) return null;
+    for (var i = 0; i < st.players.length; i++) if (st.players[i].id === pid) return st.players[i];
+    return null;
+  }
+  function quarterCountIn(st, pid, excludeQ) {
+    var n = 0;
+    for (var q = 1; q <= st.team.quarters; q++) {
+      if (excludeQ && q === excludeQ) continue;
+      var s = st.quarters[q];
+      if (s && s.slots.indexOf(pid) >= 0) n++;
+    }
+    return n;
+  }
 
   /* ════════════════════════════════════════════════════════════
      테마 · 헤더 · 뷰 전환
@@ -1156,7 +1322,16 @@
     var hero = $('#emptyHero');
     if (hero) hero.hidden = state.players.length > 0;
 
+    renderPosPref();
     renderTrackList();
+  }
+
+  function renderPosPref() {
+    var on = !state.prefs || state.prefs.posPriority !== false;
+    var btn = $('#posPriorityToggle');
+    if (btn) { btn.classList.toggle('on', on); btn.setAttribute('aria-checked', on ? 'true' : 'false'); }
+    var note = $('#posPrefNote');
+    if (note) note.textContent = on ? '자동 배치가 선수 주 포지션을 먼저 채워요' : '자동 배치가 출전 쿼터만 균등하게 배분해요';
   }
 
   function posAt(q, idx) {
@@ -1190,7 +1365,7 @@
       for (var i = 1; i <= state.team.quarters; i++) pips += '<span class="pip' + (inQuarter(p.id, i) ? ' on' : '') + '"></span>';
       return '<button type="button" class="track-row' + (on ? ' on' : '') + '" data-pid="' + esc(p.id) + '" aria-label="' + esc(p.name + ' ' + played + '쿼터 ' + (on ? '출전' : '대기')) + '">' +
         '<span class="dot ' + statusDotClass(p) + '"></span>' +
-        '<span class="tr-name">' + esc(p.name) + (p.guest ? '<span class="mini-tag">' + (p.guestType === 'friend' ? '지인' : '용병') + '</span>' : '') + '</span>' +
+        '<span class="tr-name">' + esc(p.name) + (p.guest ? '<span class="mini-tag">' + (p.guestType === 'friend' ? '지인' : '용병') + '</span>' : '') + posBadgesHtml(p) + '</span>' +
         '<span class="pips">' + pips + '</span>' +
         '<span class="count-badge' + (played > 0 ? ' has' : '') + '">' + played + 'Q</span>' +
         '</button>';
@@ -1239,21 +1414,56 @@
     toast(q + 'Q 포메이션 ' + fn);
   }
 
-  function autoFillQuarter(q, st) {
+  /* 자리 교환 지역 탐색: 같은 출전 쿼터 수(공평성)를 유지한 볌위 안에서 포지션 적합도 합을 높인다. */
+  function improvePositionalSlots(st, slots, fmDef, bench, countIn) {
+    var n = slots.length;
+    function isMaybe(p) { return !(p.status === 'in' || p.guest) && p.status === 'maybe'; }
+    function sc(pid, idx) {
+      var p = pid ? findPlayerIn(st, pid) : null;
+      return p ? posScoreFor(p, slotGroup(fmDef[idx].pos)) : -1;
+    }
+    for (var pass = 0; pass < 24; pass++) {
+      var improved = false;
+      for (var i = 0; i < n; i++) {
+        if (!slots[i]) continue;
+        for (var j = i + 1; j < n; j++) {
+          if (!slots[j]) continue;
+          var cur = sc(slots[i], i) + sc(slots[j], j);
+          var alt = sc(slots[j], i) + sc(slots[i], j);
+          if (alt > cur) { var t = slots[i]; slots[i] = slots[j]; slots[j] = t; improved = true; }
+        }
+      }
+      for (var k = 0; k < n; k++) {
+        if (!slots[k]) continue;
+        var pid = slots[k];
+        var p = findPlayerIn(st, pid);
+        if (!p) continue;
+        for (var b = 0; b < bench.length; b++) {
+          var bp = bench[b];
+          if (countIn(bp.id) !== countIn(pid)) continue;
+          if (isMaybe(bp) !== isMaybe(p)) continue;
+          if (posScoreFor(bp, slotGroup(fmDef[k].pos)) > sc(pid, k)) {
+            slots[k] = bp.id;
+            bench[b] = p;
+            improved = true;
+            break;
+          }
+        }
+      }
+      if (!improved) break;
+    }
+  }
+
+  function autoFillQuarter(q, st, opts) {
     st = st || state;
+    opts = opts || {};
     var cfg = MODES[st.team.mode];
     ensureQuarterFor(st, q);
     var qd = st.quarters[q];
     var fmDef = cfg.formations[qd.formation] || cfg.formations[cfg.def];
-    function countIn(pid) {
-      var n = 0;
-      for (var i = 1; i <= st.team.quarters; i++) {
-        if (i === q) continue;
-        var s = st.quarters[i];
-        if (s && s.slots.indexOf(pid) >= 0) n++;
-      }
-      return n;
-    }
+    var posOn = opts.posPriority != null ? !!opts.posPriority : !(st.prefs && st.prefs.posPriority === false);
+    function countIn(pid) { return quarterCountIn(st, pid, q); }
+    function isMaybe(p) { return !(p.status === 'in' || p.guest) && p.status === 'maybe'; }
     function sortPool(list) {
       return list.slice().sort(function (a, b) {
         return countIn(a.id) - countIn(b.id) || String(a.name).localeCompare(String(b.name), 'ko');
@@ -1263,26 +1473,81 @@
     var secondary = sortPool(st.players.filter(function (p) { return p.status === 'maybe'; }));
     var pool = primary.concat(secondary);
     var slots = new Array(cfg.count).fill(null);
-    fmDef.forEach(function (s, idx) {
-      if (!pool.length) return;
-      var pickIdx = 0;
-      if (s.pos === 'GK') {
-        for (var i = 0; i < pool.length; i++) if (isGK(pool[i])) { pickIdx = i; break; }
-      }
-      slots[idx] = pool[pickIdx].id;
-      pool.splice(pickIdx, 1);
-    });
+
+    if (!posOn) {
+      /* 기존 방식: 출전 적은 순 + GK 우선(포지션 무시) */
+      fmDef.forEach(function (s, idx) {
+        if (!pool.length) return;
+        var pickIdx = 0;
+        if (s.pos === 'GK') {
+          for (var i = 0; i < pool.length; i++) if (isGK(pool[i])) { pickIdx = i; break; }
+        }
+        slots[idx] = pool[pickIdx].id;
+        pool.splice(pickIdx, 1);
+      });
+    } else {
+      /* 포지션 우선: (참석·용병 > 미정) → (출전 적은 순) → (주 포지션 > 부 포지션 > 미지정 > 타 포지션)
+         출전 쿼터 가중치가 포지션 점수보다 훨씬 커서, 공평 출전 틀은 그대로 유지된다. */
+      var order = [];
+      fmDef.forEach(function (s, i) { if (slotGroup(s.pos) === 'GK') order.push(i); });
+      fmDef.forEach(function (s, i) { if (slotGroup(s.pos) !== 'GK') order.push(i); });
+      order.forEach(function (idx) {
+        if (!pool.length) return;
+        var g = slotGroup(fmDef[idx].pos);
+        var bestI = -1, bestCost = Infinity, bestName = '';
+        for (var i = 0; i < pool.length; i++) {
+          var p = pool[i];
+          var cost = (isMaybe(p) ? 100000 : 0) + countIn(p.id) * 1000 - posScoreFor(p, g);
+          var nm = String(p.name);
+          if (cost < bestCost || (cost === bestCost && nm.localeCompare(bestName, 'ko') < 0)) { bestCost = cost; bestI = i; bestName = nm; }
+        }
+        if (bestI < 0) return;
+        slots[idx] = pool[bestI].id;
+        pool.splice(bestI, 1);
+      });
+      improvePositionalSlots(st, slots, fmDef, pool, countIn);
+    }
     qd.slots = slots;
-    return slots.filter(Boolean).length;
+
+    /* 결과 요약 */
+    var stat = { filled: 0, primary: 0, matched: 0, spread: 0, designated: 0, positional: posOn };
+    var avail = st.players.filter(function (p) { return p.status === 'in' || p.status === 'maybe' || p.guest; });
+    avail.forEach(function (p) { if (normPos(p.pos) || normSubPos(p.subPos, normPos(p.pos)).length) stat.designated++; });
+    slots.forEach(function (pid, idx) {
+      if (!pid) return;
+      stat.filled++;
+      var p = findPlayerIn(st, pid);
+      if (!p) return;
+      var sc = posScoreFor(p, slotGroup(fmDef[idx].pos));
+      if (sc >= 100) stat.primary++;
+      if (sc >= 70) stat.matched++;
+    });
+    var cnts = avail.map(function (p) { return quarterCountIn(st, p.id); });
+    stat.spread = cnts.length ? Math.max.apply(null, cnts) - Math.min.apply(null, cnts) : 0;
+    return stat;
+  }
+
+  function autoFillAll(st, opts) {
+    st = st || state;
+    var out = [];
+    for (var q = 1; q <= st.team.quarters; q++) out.push(autoFillQuarter(q, st, opts));
+    return out;
   }
 
   function onAutoFill() {
     if (!state.players.length) { toast('선수단을 먼저 채워 주세요'); return; }
-    var n = autoFillQuarter(ui.quarter);
+    var stat = autoFillQuarter(ui.quarter);
     ui.selectedSlot = null;
     persist(); renderBoard();
-    if (!n) toast('출전 가능한 선수가 없어요 (참석·용병 확인)');
-    else toast(ui.quarter + 'Q 자동 배치 완료 · ' + n + '/' + MODES[state.team.mode].count + '명');
+    if (!stat.filled) { toast('출전 가능한 선수가 없어요 (참석·용병 확인)'); return; }
+    var total = MODES[state.team.mode].count;
+    if (stat.positional && stat.designated > 0) {
+      toast(ui.quarter + 'Q 포지션 우선 배치 완료 · 포지션 일치 ' + stat.matched + '/' + stat.filled + '명' + (stat.matched > stat.primary ? ' (주 ' + stat.primary + ')' : '') + ' · 출전 편차 ' + stat.spread + 'Q');
+    } else if (stat.positional) {
+      toast(ui.quarter + 'Q 자동 배치 완료 · ' + stat.filled + '/' + total + '명 · 포지션 미지정');
+    } else {
+      toast(ui.quarter + 'Q 자동 배치 완료 · ' + stat.filled + '/' + total + '명');
+    }
   }
   function onCopyPrev() {
     var q = ui.quarter;
@@ -1385,10 +1650,11 @@
     var slotIdx = ui.pickerSlot;
     if (slotIdx == null || !fmDef[slotIdx]) { closeSheet(); return; }
     var pos = fmDef[slotIdx].pos;
+    var grp = slotGroup(pos);
     var curPid = qd.slots[slotIdx];
     var html =
       '<div class="sheet-head">' +
-        '<div><span class="sheet-kicker">' + q + 'Q · ' + esc(pos) + ' 포지션</span><h3 class="sheet-title">' + (curPid ? '선수 변경' : '선수 선택') + '</h3></div>' +
+        '<div><span class="sheet-kicker">' + q + 'Q · ' + esc(pos) + (grp && grp !== pos ? ' · ' + grp : '') + ' 포지션</span><h3 class="sheet-title">' + (curPid ? '선수 변경' : '선수 선택') + '</h3></div>' +
         '<button type="button" class="icon-btn" data-close>닫기</button>' +
       '</div>' +
       '<input type="text" class="search" id="pickerSearch" placeholder="이름·역할 검색" value="' + esc(ui.pickerSearch) + '" autocomplete="off">' +
@@ -1436,7 +1702,7 @@
       var dim = (!p.guest && (p.status === 'out' || p.status === 'none'));
       return '<button type="button" class="pick-row' + (isCur ? ' cur' : '') + (dim ? ' dim' : '') + '" data-pick="' + esc(p.id) + '">' +
         '<span class="dot ' + statusDotClass(p) + '"></span>' +
-        '<span class="pick-main"><span class="pick-name">' + esc(p.name) + '</span><span class="pick-sub">' + esc(sub) + '</span></span>' +
+        '<span class="pick-main"><span class="pick-name">' + esc(p.name) + posBadgesHtml(p) + '</span><span class="pick-sub">' + esc(sub) + '</span></span>' +
         (elsewhere ? '<span class="pick-flag">다른 자리</span>' : '') +
         (isCur ? '<span class="pick-flag cur">현재</span>' : '') +
         '<span class="count-badge' + (played > 0 ? ' has' : '') + '">' + played + 'Q</span>' +
@@ -1475,8 +1741,9 @@
   function openPlayerSheet(pid, preset) {
     var existing = pid ? playerById(pid) : null;
     if (pid && !existing) return;
-    var p = existing ? Object.assign({}, existing) : Object.assign({ id: null, name: '', status: 'in', role: '', note: '', guest: false, guestType: null, gk: false }, preset || {});
-    sheetState = { pid: pid || null, guest: p.guest ? (p.guestType || 'mercenary') : 'player', status: p.status || 'in', deleteArmed: false, isNew: !existing };
+    var p = existing ? Object.assign({}, existing) : Object.assign({ id: null, name: '', status: 'in', role: '', note: '', guest: false, guestType: null, gk: false, pos: '', subPos: [] }, preset || {});
+    var initPos = normPos(p.pos) || (p.gk ? 'GK' : '');
+    sheetState = { pid: pid || null, guest: p.guest ? (p.guestType || 'mercenary') : 'player', status: p.status || 'in', deleteArmed: false, isNew: !existing, pos: initPos, sub: normSubPos(p.subPos, initPos) };
     var title = existing ? '선수 정보' : (p.guest ? (p.guestType === 'friend' ? '지인 추가' : '용병 추가') : '선수 추가');
     var html =
       '<div class="sheet-head">' +
@@ -1494,6 +1761,8 @@
           return '<button type="button" class="seg-btn' + (sheetState.guest === k[0] ? ' active' : '') + '" data-kind="' + k[0] + '">' + k[1] + '</button>';
         }).join('') +
       '</div></div>' +
+      '<div class="form-field"><span>주 포지션</span><div class="pos-chips" id="pfPos"></div></div>' +
+      '<div class="form-field"><span>부 포지션 <small>선택 · 최대 2개</small></span><div class="pos-chips" id="pfSub"></div></div>' +
       '<label class="form-field"><span>역할·메모 (선택)</span><input type="text" id="pfRole" maxlength="30" placeholder="예: 감독, GK, 총무" value="' + esc(p.role || '') + '" autocomplete="off"></label>' +
       '<div class="sheet-foot">' +
         (existing ? '<button type="button" class="btn btn-ghost-danger" id="pfDelete">삭제</button>' : '') +
@@ -1513,6 +1782,17 @@
       sheetState.guest = b.dataset.kind;
       $$('#pfKind .seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
     });
+    renderPfChips();
+    $('#pfPos').addEventListener('click', function (e) {
+      var b = e.target.closest('.poschip'); if (!b) return;
+      pickDraftPos(b.dataset.pos || '');
+      renderPfChips();
+    });
+    $('#pfSub').addEventListener('click', function (e) {
+      var b = e.target.closest('.poschip'); if (!b) return;
+      pickDraftSub(b.dataset.pos || '');
+      renderPfChips();
+    });
     $('#pfSave').addEventListener('click', function () { savePlayerSheet(); });
     nameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); savePlayerSheet(); } });
     var del = $('#pfDelete');
@@ -1521,6 +1801,78 @@
       deletePlayer(sheetState.pid);
     });
   }
+  /* 편집 시트 공통 포지션 초안 조작 */
+  function pickDraftPos(pos) {
+    if (!sheetState) return;
+    sheetState.pos = normPos(pos);
+    sheetState.sub = (sheetState.sub || []).filter(function (x) { return x !== sheetState.pos; });
+  }
+  function pickDraftSub(k) {
+    if (!sheetState) return;
+    k = normPos(k); if (!k) return;
+    if (!Array.isArray(sheetState.sub)) sheetState.sub = [];
+    if (k === sheetState.pos) { toast('주 포지션과 같은 포지션은 부 포지션으로 고를 수 없어요'); return; }
+    var at = sheetState.sub.indexOf(k);
+    if (at >= 0) { sheetState.sub.splice(at, 1); return; }
+    if (sheetState.sub.length >= 2) { toast('부 포지션은 2개까지 · 먼저 고른 포지션을 뺐어요'); sheetState.sub.shift(); }
+    sheetState.sub.push(k);
+  }
+  function renderPfChips() {
+    var a = $('#pfPos'), b = $('#pfSub');
+    if (!a || !b || !sheetState) return;
+    a.innerHTML = posChipsHtml(sheetState.pos, true);
+    b.innerHTML = subChipsHtml(sheetState.sub);
+  }
+
+  /* ── 빠른 포지션 시트 (선수단 카드의 포지션 배지 → 열림) ── */
+  function openPosSheet(pid) {
+    var p = playerById(pid);
+    if (!p) return;
+    var initPos = normPos(p.pos) || (p.gk ? 'GK' : '');
+    sheetState = { pid: pid, pos: initPos, sub: normSubPos(p.subPos, initPos) };
+    var html =
+      '<div class="sheet-head">' +
+        '<div><span class="sheet-kicker">포지션 지정</span><h3 class="sheet-title">' + esc(p.name) + '</h3></div>' +
+        '<button type="button" class="icon-btn" data-close>닫기</button>' +
+      '</div>' +
+      '<p class="hint" style="margin-top:8px;">주 포지션을 정해 두면 <b>자동 배치</b>가 그 자리를 먼저 채워요. 탭하면 바로 저장돼요. 부 포지션은 최대 2개까지 고를 수 있어요.</p>' +
+      '<div class="pos-edit">' +
+        '<div class="pos-edit-row"><span>주 포지션</span><div class="pos-chips" id="psPos"></div></div>' +
+        '<div class="pos-edit-row"><span>부 포지션 <small>선택 · 최대 2개</small></span><div class="pos-chips" id="psSub"></div></div>' +
+      '</div>' +
+      '<div class="sheet-foot">' +
+        '<button type="button" class="btn btn-team" data-close>완료</button>' +
+      '</div>';
+    openSheet(html);
+    renderPosSheetChips();
+    $('#psPos').addEventListener('click', function (e) {
+      var b = e.target.closest('.poschip'); if (!b) return;
+      pickDraftPos(b.dataset.pos || '');
+      applyQuickPos();
+    });
+    $('#psSub').addEventListener('click', function (e) {
+      var b = e.target.closest('.poschip'); if (!b) return;
+      pickDraftSub(b.dataset.pos || '');
+      applyQuickPos();
+    });
+  }
+  function renderPosSheetChips() {
+    var a = $('#psPos'), b = $('#psSub');
+    if (!a || !b || !sheetState) return;
+    a.innerHTML = posChipsHtml(sheetState.pos, true);
+    b.innerHTML = subChipsHtml(sheetState.sub);
+  }
+  function applyQuickPos() {
+    var p = sheetState && sheetState.pid ? playerById(sheetState.pid) : null;
+    if (!p) return;
+    p.pos = normPos(sheetState.pos);
+    p.subPos = normSubPos(sheetState.sub, p.pos);
+    if (p.pos === 'GK') p.gk = true;
+    else if (!p.pos) p.gk = false;
+    persist();
+    renderPosSheetChips();
+    renderRosterGrid();
+  }
   function savePlayerSheet() {
     var name = $('#pfName').value.trim();
     if (!name) { toast('이름을 입력해 주세요'); $('#pfName').focus(); return; }
@@ -1528,18 +1880,22 @@
     var kind = sheetState.guest;
     var role = $('#pfRole').value.trim();
     var isGuest = kind !== 'player';
+    var pos = normPos(sheetState.pos);
+    var subPos = normSubPos(sheetState.sub, pos);
     var duplicated = state.players.some(function (p) { return p.id !== sheetState.pid && normKey(p.name) === normKey(name); });
     if (duplicated) { toast('같은 이름이 이미 있어요'); return; }
     if (sheetState.pid) {
       var p = playerById(sheetState.pid);
       if (!p) { closeSheet(); return; }
       p.name = name; p.status = status; p.guest = isGuest; p.guestType = isGuest ? kind : null; p.role = role;
-      if (/GK|골키퍼|키퍼/i.test(role)) p.gk = true;
+      p.pos = pos; p.subPos = subPos;
+      if (/GK|골키퍼|키퍼/i.test(role) || pos === 'GK') p.gk = true;
     } else {
       state.seq++;
       state.players.push({
         id: 'p' + state.seq, name: name, status: status, role: role, note: '',
-        guest: isGuest, guestType: isGuest ? kind : null, gk: /GK|골키퍼|키퍼/i.test(role)
+        guest: isGuest, guestType: isGuest ? kind : null, gk: /GK|골키퍼|키퍼/i.test(role) || pos === 'GK',
+        pos: pos, subPos: subPos
       });
     }
     var wasNew = !sheetState.pid;
@@ -1801,6 +2157,9 @@
   function applyParsed(mode) {
     var list = ui.lastParsed || [];
     if (!list.length) return;
+    /* 같은 이름으로 다시 올렸을 때 이미 지정해 둔 포지션·역할은 이어받는다. */
+    var prevByKey = {};
+    state.players.forEach(function (p) { prevByKey[normKey(p.name)] = p; });
     if (mode === 'replace') {
       state.players = [];
       var cfgCount = MODES[state.team.mode].count;
@@ -1808,22 +2167,29 @@
     }
     var existing = {};
     state.players.forEach(function (p) { existing[normKey(p.name)] = true; });
-    var added = 0;
+    var added = 0, keptPos = 0;
     list.forEach(function (it) {
       var k = normKey(it.name);
       if (existing[k]) return;
       existing[k] = true;
+      var prev = prevByKey[k] || null;
+      var pos = prev ? normPos(prev.pos) : '';
+      var subPos = prev ? normSubPos(prev.subPos, pos) : [];
+      if (prev && (pos || subPos.length)) keptPos++;
       state.seq++;
       state.players.push({
-        id: 'p' + state.seq, name: it.name, status: it.status, role: it.note || '', note: '',
+        id: 'p' + state.seq, name: it.name, status: it.status,
+        role: (prev && prev.role) ? prev.role : (it.note || ''),
+        note: prev ? (prev.note || '') : '',
         guest: !!it.guest, guestType: it.guest ? (it.guestType || 'mercenary') : null,
-        gk: /GK|키퍼|골대/i.test(it.note || '')
+        gk: prev ? !!prev.gk : /GK|키퍼|골대/i.test(it.note || ''),
+        pos: pos, subPos: subPos
       });
       added++;
     });
     persist(); closeSheet(); renderAll();
     if (ui.view !== 'roster') setView('roster');
-    toast((mode === 'replace' ? '명단을 교체했어요' : '명단에 추가했어요') + ' · ' + added + '명 반영');
+    toast((mode === 'replace' ? '명단을 교체했어요' : '명단에 추가했어요') + ' · ' + added + '명 반영' + (keptPos ? ' · 포지션 ' + keptPos + '명 유지' : ''));
   }
 
   /* ════════════════════════════════════════════════════════════
@@ -2424,12 +2790,16 @@
       for (var i = 1; i <= state.team.quarters; i++) pips += '<span class="pip' + (inQuarter(p.id, i) ? ' on' : '') + '"></span>';
       var sub = p.role || (p.guest ? (p.guestType === 'friend' ? '지인' : '용병') : (STATUS_LABEL[p.status] || '참석'));
       if (p.guest && p.role) sub = p.role;
-      return '<button type="button" class="pcard" data-pid="' + esc(p.id) + '">' +
+      var badges = posBadgesHtml(p);
+      return '<div class="pcard" role="button" tabindex="0" data-pid="' + esc(p.id) + '" aria-label="' + esc(p.name + ' 선수 정보') + '">' +
         '<span class="pcard-top"><span class="dot ' + statusDotClass(p) + '"></span><span class="pcard-name">' + esc(p.name) + '</span>' +
         '<span class="count-badge' + (played > 0 ? ' has' : '') + '">' + played + 'Q</span></span>' +
         '<span class="pcard-sub">' + esc(sub) + '</span>' +
-        '<span class="pcard-pips">' + pips + '</span>' +
-        '</button>';
+        '<span class="pcard-foot">' +
+          '<button type="button" class="pos-chip' + (badges ? '' : ' empty') + '" data-pos-pid="' + esc(p.id) + '" aria-label="' + esc(p.name + ' 포지션 지정') + '">' + (badges || '<span class="pos-chip-plus">+</span> 포지션') + '</button>' +
+          '<span class="pcard-pips">' + pips + '</span>' +
+        '</span>' +
+        '</div>';
     }).join('');
   }
 
@@ -2499,10 +2869,12 @@
     s.quarters = { 1: blankQuarter('11'), 2: blankQuarter('11'), 3: blankQuarter('11'), 4: blankQuarter('11') };
     function add(name, status, extra) {
       s.seq++;
+      var ps = posSpec((SAMPLE.pos || {})[name] || '');
       s.players.push(Object.assign({
         id: 'p' + s.seq, name: name, status: status,
         role: SAMPLE.roles[name] || '', note: '',
-        guest: false, guestType: null, gk: name === '윤성호 80'
+        guest: false, guestType: null, gk: name === '윤성호 80' || ps.pos === 'GK',
+        pos: ps.pos, subPos: ps.subPos
       }, extra || {}));
     }
     SAMPLE.in.forEach(function (n) { add(n, 'in'); });
@@ -3122,6 +3494,12 @@
 
     // board tools
     $('#autoFillBtn').addEventListener('click', onAutoFill);
+    $('#posPriorityToggle').addEventListener('click', function () {
+      state.prefs = state.prefs || {};
+      state.prefs.posPriority = !(state.prefs.posPriority !== false);
+      persist(); renderPosPref();
+      toast(state.prefs.posPriority ? '포지션 우선 자동 배치 ON · 주 포지션부터 채워요' : '포지션 우선 자동 배치 OFF · 출전 쿼터만 균등 배분');
+    });
     $('#copyPrevBtn').addEventListener('click', onCopyPrev);
     $('#clearQBtn').addEventListener('click', onClearQ);
     $('#memoBox').addEventListener('input', function (e) {
@@ -3178,8 +3556,15 @@
       renderRosterGrid();
     });
     $('#rosterGrid').addEventListener('click', function (e) {
+      var pc = e.target.closest('.pos-chip');
+      if (pc) { e.stopPropagation(); openPosSheet(pc.dataset.posPid); return; }
       var b = e.target.closest('.pcard'); if (!b) return;
       openPlayerSheet(b.dataset.pid);
+    });
+    $('#rosterGrid').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var t = e.target;
+      if (t && t.classList && t.classList.contains('pcard')) { e.preventDefault(); openPlayerSheet(t.dataset.pid); }
     });
 
     // settings
@@ -3251,7 +3636,13 @@
     loadSample: loadSample,
     openCaptureSheet: openCaptureSheet,
     captureJsonToList: captureJsonToList,
-    buildDemoCaptureCanvas: buildDemoCaptureCanvas
+    buildDemoCaptureCanvas: buildDemoCaptureCanvas,
+    autoFillQuarter: autoFillQuarter,
+    autoFillAll: autoFillAll,
+    posScoreFor: posScoreFor,
+    slotGroup: slotGroup,
+    sanitizeState: sanitizeState,
+    applyParsedList: function (mode, list) { ui.lastParsed = (list || []).slice(); applyParsed(mode); }
   };
 })();
 </script>
